@@ -18,7 +18,8 @@ a{text-decoration:none;color:inherit}
 .card{background:#fff;border-radius:10px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
 input{width:100%;padding:13px;border:1px solid #dddfe2;border-radius:6px;font-size:16px;margin-bottom:12px;outline:none}
 .login-btn{width:100%;background:#6a0dad;color:#fff;border:none;padding:13px;font-size:17px;font-weight:700;border-radius:6px;cursor:pointer;margin-bottom:10px}
-.google-btn{width:100%;background:#fff;color:#000;border:1px solid #ddd;padding:12px;font-size:16px;font-weight:600;border-radius:6px;cursor:pointer}
+.google-btn{width:100%;background:#fff;color:#000;border:1px solid #ddd;padding:12px;font-size:16px;font-weight:600;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.google-btn img{width:20px;height:20px}
 .forgot{display:block;text-align:center;color:#6a0dad;font-size:14px;margin-top:14px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
@@ -35,7 +36,7 @@ input{width:100%;padding:13px;border:1px solid #dddfe2;border-radius:6px;font-si
 <input type="email" id="email" placeholder="Email address">
 <input type="password" id="password" placeholder="Password">
 <button class="login-btn" onclick="login()">Log In</button>
-<button class="google-btn" onclick="googleLogin()">Continue with Google</button>
+<button class="google-btn" onclick="googleLogin()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">Continue with Google</button>
 <a href="#" class="forgot">Forgotten password?</a>
 </div>
 </div>
@@ -49,37 +50,6 @@ input{width:100%;padding:13px;border:1px solid #dddfe2;border-radius:6px;font-si
 </div>
 
 <script>
-auth.getRedirectResult().then((result)=>{
-  if(result && result.user){
-    var user = result.user;
-    var isNew = result.additionalUserInfo ? result.additionalUserInfo.isNewUser : false;
-    localStorage.setItem("mulberry_username", user.displayName || "Mulberry User");
-    if(isNew){
-      var username = prompt("Welcome to Mulberry! Choose your Username:", user.displayName || "");
-      if(username){
-        user.updateProfile({displayName: username}).then(()=>{
-          localStorage.setItem("mulberry_username", username);
-          window.location.href="profile.html";
-        });
-      } else {
-        window.location.href="profile.html";
-      }
-    } else {
-      window.location.href="profile.html";
-    }
-  }
-}).catch((err)=>{ alert(err.message); });
-
-auth.onAuthStateChanged((user)=>{
-  if(user && window.location.pathname.indexOf("login.html") !== -1){
-    // Agar Google se wapis aaye hain aur abhi tak profile pe nahi gaye
-    if(sessionStorage.getItem("google_redirect_done") === "yes"){
-      sessionStorage.removeItem("google_redirect_done");
-      window.location.href="profile.html";
-    }
-  }
-});
-
 function login(){
   var e=document.getElementById('email').value;
   var p=document.getElementById('password').value;
@@ -89,9 +59,26 @@ function login(){
   }).catch((err)=>{ alert(err.message); });
 }
 function googleLogin(){
-  sessionStorage.setItem("google_redirect_done", "yes");
-  auth.signInWithRedirect(googleProvider);
+  auth.signInWithPopup(googleProvider).then((result)=>{
+    var isNew = result.additionalUserInfo.isNewUser;
+    var user = result.user;
+    if(isNew){
+      var username = prompt("Welcome to Mulberry! Choose your Username:", user.displayName || "");
+      if(username){
+        user.updateProfile({displayName: username}).then(()=>{
+          localStorage.setItem("mulberry_username", username);
+          window.location.href="profile.html";
+        });
+      } else {
+        localStorage.setItem("mulberry_username", user.displayName || "Mulberry User");
+        window.location.href="profile.html";
+      }
+    } else {
+      localStorage.setItem("mulberry_username", user.displayName || "Mulberry User");
+      window.location.href="profile.html";
+    }
+  }).catch((err)=>{ alert(err.message); });
 }
 </script>
 </body>
-</html>
+                       </html>
