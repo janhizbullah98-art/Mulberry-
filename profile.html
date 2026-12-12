@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile - Mulberry</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:#f0f2f5;padding-bottom:80px}
+a{text-decoration:none;color:inherit}
+.cover{height:160px;background:linear-gradient(135deg,#6a0dad,#b565d8)}
+.profile-card{background:#fff;margin:-50px 16px 0;border-radius:10px;padding:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.big-avatar{width:100px;height:100px;border-radius:50%;background:#6a0dad;color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:-70px auto 10px;border:4px solid #fff}
+.stats{display:flex;justify-content:center;gap:24px;margin:14px 0}
+.stats b{display:block;font-size:18px}
+.stats span{font-size:13px;color:#65676b}
+.btn-row{display:flex;gap:10px;justify-content:center}
+.btn{padding:9px 20px;border-radius:6px;font-weight:600;font-size:14px;border:none;cursor:pointer}
+.btn-primary{background:#6a0dad;color:#fff}
+.btn-gray{background:#e4e6eb}
+.post{background:#fff;margin:16px;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,0.1)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
+.bottom-nav a.active{color:#6a0dad}
+.bottom-nav svg{width:24px;height:24px;fill:currentColor}
+</style>
+</head>
+<body>
+<div class="cover"></div>
+<div class="profile-card">
+<div class="big-avatar">M</div>
+<h2>Mulberry User</h2>
+<p style="color:#65676b;font-size:14px;margin-top:4px">Creator on Mulberry</p>
+<div class="stats"><div><b>120</b><span>Posts</span></div><div><b>1.2K</b><span>Followers</span></div><div><b>340</b><span>Following</span></div></div>
+<div class="btn-row"><button class="btn btn-primary">Edit Profile</button><button class="btn btn-gray" onclick="window.location.href='login.html'">Log Out</button></div>
+</div>
+<div class="post"><b>About</b><p style="margin-top:8px;color:#65676b;font-size:14px">Welcome to my Mulberry profile. Follow for daily videos.</p></div>
+<div class="bottom-nav">
+<a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
+<a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
+<a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
+<a href="profile.html" class="active"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
+</div>
+</body>
+  </html>
