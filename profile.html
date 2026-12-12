@@ -4,22 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Profile - Mulberry</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
-body{background:#f0f2f5;padding-bottom:80px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:#f0f2f5;padding:0 0 90px}
 a{text-decoration:none;color:inherit}
-.cover{height:160px;background:linear-gradient(135deg,#6a0dad,#b565d8)}
-.profile-card{background:#fff;margin:-50px 16px 0;border-radius:10px;padding:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
-.big-avatar{width:100px;height:100px;border-radius:50%;background:#6a0dad;color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:-70px auto 10px;border:4px solid #fff}
-.stats{display:flex;justify-content:center;gap:24px;margin:14px 0}
+.wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh}
+/* Top Bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e4e6eb;position:relative}
+.logo{font-size:26px;font-weight:700;color:#6a0dad}
+.logo span{color:#050505}
+.menu-btn{width:36px;height:36px;border:none;background:#f0f2f5;border-radius:50%;cursor:pointer;font-size:18px;line-height:1}
+.menu-box{display:none;position:absolute;top:52px;right:12px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.15);width:180px;z-index:99;overflow:hidden}
+.menu-box a,.menu-box button{display:block;width:100%;text-align:left;padding:12px 14px;font-size:15px;border:none;background:#fff;cursor:pointer;border-bottom:1px solid #f0f2f5}
+.menu-box a:last-child,.menu-box button:last-child{border-bottom:none}
+.menu-box button{color:#e41e3f;font-weight:600}
+/* Profile Info */
+.profile{padding:20px 16px 12px;text-align:center}
+.avatar{width:100px;height:100px;border-radius:50%;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#6a0dad;margin:0 auto 10px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.username{font-size:22px;font-weight:700}
+.useremail{font-size:13px;color:#65676b;margin-top:2px}
+.bio{font-size:14px;color:#050505;margin-top:8px}
+.stats{display:flex;justify-content:space-around;padding:16px 0;border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;margin:16px 0}
+.stats div{text-align:center}
 .stats b{display:block;font-size:18px}
 .stats span{font-size:13px;color:#65676b}
-.btn-row{display:flex;gap:10px;justify-content:center}
-.btn{padding:9px 20px;border-radius:6px;font-weight:600;font-size:14px;border:none;cursor:pointer}
-.btn-primary{background:#6a0dad;color:#fff}
-.btn-gray{background:#e4e6eb}
-.post{background:#fff;margin:16px;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,0.1)}
+.edit-btn{width:100%;background:#6a0dad;color:#fff;border:none;padding:11px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px}
+.share-btn{width:100%;background:#f0f2f5;color:#050505;border:none;padding:11px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+/* Posts Grid */
+.tabs{display:flex;border-bottom:1px solid #e4e6eb}
+.tabs div{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:#65676b}
+.tabs div.active{color:#6a0dad;border-bottom:2px solid #6a0dad}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.grid div{aspect-ratio:1;background:#f0f2f5;display:flex;align-items:center;justify-content:center;color:#bcc0c4;font-size:28px}
+.empty{padding:30px 16px;text-align:center;color:#65676b;font-size:14px}
+/* Bottom Nav - Wese hi */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -27,15 +49,52 @@ a{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
-<div class="cover"></div>
-<div class="profile-card">
-<div class="big-avatar">M</div>
-<h2>Mulberry User</h2>
-<p style="color:#65676b;font-size:14px;margin-top:4px">Creator on Mulberry</p>
-<div class="stats"><div><b>120</b><span>Posts</span></div><div><b>1.2K</b><span>Followers</span></div><div><b>340</b><span>Following</span></div></div>
-<div class="btn-row"><button class="btn btn-primary">Edit Profile</button><button class="btn btn-gray" onclick="window.location.href='login.html'">Log Out</button></div>
+<div class="wrap">
+
+<!-- Top Bar - Logo Left, 3 Slash Menu Right -->
+<div class="topbar">
+<div class="logo">Mulberry<span>.</span></div>
+<button class="menu-btn" onclick="toggleMenu()">☰</button>
+<div class="menu-box" id="menuBox">
+<a href="#" onclick="editProfile();return false;">✏️ Edit Profile</a>
+<a href="#" onclick="shareProfile();return false;">🔗 Share Profile</a>
+<a href="index.html">🏠 Home</a>
+<button onclick="logout()">🚪 Log Out</button>
 </div>
-<div class="post"><b>About</b><p style="margin-top:8px;color:#65676b;font-size:14px">Welcome to my Mulberry profile. Follow for daily videos.</p></div>
+</div>
+
+<!-- Profile Info - Real Data -->
+<div class="profile">
+<div class="avatar" id="avatar">M</div>
+<div class="username" id="username">Loading...</div>
+<div class="useremail" id="useremail"></div>
+<div class="bio" id="bio">Welcome to Mulberry 💜</div>
+
+<div class="stats">
+<div><b id="postCount">0</b><span>Posts</span></div>
+<div><b id="followerCount">0</b><span>Followers</span></div>
+<div><b id="followingCount">0</b><span>Following</span></div>
+</div>
+
+<button class="edit-btn" onclick="editProfile()">Edit Profile</button>
+<button class="share-btn" onclick="shareProfile()">Share Profile</button>
+</div>
+
+<div class="tabs">
+<div class="active">Posts</div>
+<div>Reels</div>
+<div>Saved</div>
+</div>
+
+<div class="grid">
+<div>📷</div><div>📷</div><div>📷</div>
+<div>📷</div><div>📷</div><div>📷</div>
+</div>
+<div class="empty" id="emptyText">No posts yet. Go to Create and post your first Mulberry!</div>
+
+</div>
+
+<!-- Bottom Nav - Wese hi -->
 <div class="bottom-nav">
 <a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
@@ -43,5 +102,80 @@ a{text-decoration:none;color:inherit}
 <a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
 <a href="profile.html" class="active"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM",
+  authDomain: "mulberry-a0bfd.firebaseapp.com",
+  projectId: "mulberry-a0bfd",
+  storageBucket: "mulberry-a0bfd.firebasestorage.app",
+  messagingSenderId: "712690886357",
+  appId: "1:712690886357:web:4d470a58e8ef7393d1a45c",
+  measurementId: "G-YX0M0590KV"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function toggleMenu(){
+  var m = document.getElementById("menuBox");
+  m.style.display = (m.style.display === "block") ? "none" : "block";
+}
+// Bahar click karo to menu band ho jaye
+document.addEventListener("click", function(e){
+  if(!e.target.closest(".topbar")){
+    document.getElementById("menuBox").style.display = "none";
+  }
+});
+
+auth.onAuthStateChanged(async (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  // Firestore se Real Username lo
+  var doc = await db.collection("users").doc(user.uid).get();
+  var username = "Mulberry User";
+  var bio = "Welcome to Mulberry 💜";
+  if(doc.exists){
+    if(doc.data().username) username = doc.data().username;
+    if(doc.data().bio) bio = doc.data().bio;
+  } else if(user.displayName){
+    username = user.displayName;
+  }
+  document.getElementById("username").innerText = "@" + username;
+  document.getElementById("useremail").innerText = user.email;
+  document.getElementById("bio").innerText = bio;
+  var avatar = document.getElementById("avatar");
+  if(user.photoURL){
+    avatar.innerHTML = '<img src="'+user.photoURL+'">';
+  } else {
+    avatar.innerText = username.charAt(0).toUpperCase();
+  }
+  localStorage.setItem("mulberry_username", username);
+});
+
+function editProfile(){
+  var newBio = prompt("Apni Bio likho:", document.getElementById("bio").innerText);
+  if(newBio !== null){
+    var user = auth.currentUser;
+    if(user){
+      db.collection("users").doc(user.uid).set({bio: newBio}, {merge:true}).then(()=>{
+        document.getElementById("bio").innerText = newBio;
+        alert("Bio update ho gayi!");
+      });
+    }
+  }
+  document.getElementById("menuBox").style.display="none";
+}
+function shareProfile(){
+  var name = document.getElementById("username").innerText;
+  alert("Share karo: " + name + " - Mulberry App");
+  document.getElementById("menuBox").style.display="none";
+}
+function logout(){
+  auth.signOut().then(()=>{
+    localStorage.removeItem("mulberry_username");
+    window.location.href="login.html";
+  });
+}
+</script>
 </body>
-  </html>
+                                          </html>
