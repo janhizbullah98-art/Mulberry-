@@ -6,6 +6,7 @@
 <title>Log in - Mulberry</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
 body{background:#f0f2f5;padding:16px 16px 90px}
@@ -59,35 +60,57 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+const db = firebase.firestore();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+async function isUsernameTaken(username){
+  var doc = await db.collection("usernames").doc(username.toLowerCase()).get();
+  return doc.exists;
+}
+
+async function askAndSaveUsername(user){
+  while(true){
+    var username = prompt("Welcome to Mulberry! Choose a UNIQUE Username:", user.displayName || "");
+    if(!username){ alert("Username zaroori hai!"); continue; }
+    username = username.trim();
+    if(username.length < 3){ alert("Username kam se kam 3 letters ka hona chahiye"); continue; }
+    if(username.includes(" ")){ alert("Username me space nahi ho sakta"); continue; }
+    var taken = await isUsernameTaken(username);
+    if(taken){ alert("Ye Username '" + username + "' pehle se liya hua hai! Koi aur try karo."); continue; }
+    await db.collection("usernames").doc(username.toLowerCase()).set({
+      uid: user.uid, username: username, email: user.email, createdAt: new Date()
+    });
+    await db.collection("users").doc(user.uid).set({
+      username: username, email: user.email, displayName: username, photoURL: user.photoURL || "", createdAt: new Date()
+    }, {merge:true});
+    await user.updateProfile({displayName: username});
+    localStorage.setItem("mulberry_username", username);
+    return username;
+  }
+}
+
+async function checkUserAndGo(user){
+  var userDoc = await db.collection("users").doc(user.uid).get();
+  if(userDoc.exists && userDoc.data().username){
+    localStorage.setItem("mulberry_username", userDoc.data().username);
+    window.location.href="profile.html";
+  } else {
+    await askAndSaveUsername(user);
+    window.location.href="profile.html";
+  }
+}
 
 function login(){
   var e=document.getElementById('email').value;
   var p=document.getElementById('password').value;
   if(!e || !p){ alert("Please enter email and password"); return; }
-  auth.signInWithEmailAndPassword(e,p).then(()=>{
-    window.location.href="profile.html";
+  auth.signInWithEmailAndPassword(e,p).then(async (res)=>{
+    await checkUserAndGo(res.user);
   }).catch((err)=>{ alert(err.message); });
 }
 function googleLogin(){
-  auth.signInWithPopup(googleProvider).then((result)=>{
-    var user = result.user;
-    var isNew = result.additionalUserInfo ? result.additionalUserInfo.isNewUser : false;
-    if(isNew){
-      var username = prompt("Welcome to Mulberry! Choose your Username:", user.displayName || "");
-      if(username){
-        user.updateProfile({displayName: username}).then(()=>{
-          localStorage.setItem("mulberry_username", username);
-          window.location.href="profile.html";
-        });
-      } else {
-        localStorage.setItem("mulberry_username", user.displayName || "Mulberry User");
-        window.location.href="profile.html";
-      }
-    } else {
-      localStorage.setItem("mulberry_username", user.displayName || "Mulberry User");
-      window.location.href="profile.html";
-    }
+  auth.signInWithPopup(googleProvider).then(async (result)=>{
+    await checkUserAndGo(result.user);
   }).catch((err)=>{ alert("Google Error: " + err.message); });
 }
 </script>
