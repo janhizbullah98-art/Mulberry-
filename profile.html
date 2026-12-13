@@ -35,6 +35,10 @@ a{text-decoration:none;color:inherit}
 .empty-text{font-size:14px;color:#65676b;margin-bottom:18px}
 .create-now-btn{background:#6a0dad;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.grid img,.grid video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.post-card{padding:12px;border-bottom:1px solid #e4e6eb}
+.post-card img,.post-card video{width:100%;border-radius:10px;max-height:380px;object-fit:cover;margin-top:8px}
+.post-card p{font-size:14px;margin-top:8px;line-height:1.4}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -53,7 +57,7 @@ a{text-decoration:none;color:inherit}
 <div class="username" id="username">Loading...</div>
 <div class="bio" id="bio">Welcome to Mulberry 💜</div>
 <div class="stats">
-<div><b>0</b><span>Posts</span></div>
+<div><b id="postCount">0</b><span>Posts</span></div>
 <div><b>0</b><span>Followers</span></div>
 <div><b>0</b><span>Following</span></div>
 </div>
@@ -66,20 +70,22 @@ a{text-decoration:none;color:inherit}
 </div>
 
 <div id="section-posts">
-<div class="empty-box show">
+<div class="empty-box show" id="empty-posts">
 <div class="empty-icon">📷</div>
 <div class="empty-title">No posts yet</div>
 <div class="empty-text">Share your first photo with the world</div>
 <button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
 </div>
+<div id="myPosts"></div>
 </div>
 <div id="section-reels" style="display:none">
-<div class="empty-box show">
+<div class="empty-box show" id="empty-reels">
 <div class="empty-icon">🎬</div>
 <div class="empty-title">No reels yet</div>
 <div class="empty-text">Create your first reel</div>
 <button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
 </div>
+<div id="myReels"></div>
 </div>
 <div id="section-saved" style="display:none">
 <div class="empty-box show">
@@ -133,7 +139,6 @@ async function askUsername(user){
 auth.onAuthStateChanged(async (user)=>{
   if(!user){ window.location.href="login.html"; return; }
   var username = localStorage.getItem("mulberry_username") || "";
-  // Agar local me nahi hai to Firestore se lo
   if(!username || username==="Mulberry" || username==="Mulberry User"){
     var doc = await db.collection("users").doc(user.uid).get();
     if(doc.exists && doc.data().username && doc.data().username!=="Mulberry"){
@@ -141,7 +146,6 @@ auth.onAuthStateChanged(async (user)=>{
     } else if(user.displayName && user.displayName!=="Mulberry"){
       username = user.displayName;
     } else {
-      // Agar kahin bhi nahi hai to ab mango - 1 dafa
       username = await askUsername(user);
     }
     localStorage.setItem("mulberry_username", username);
@@ -152,7 +156,39 @@ auth.onAuthStateChanged(async (user)=>{
   else { avatar.innerText = username.charAt(0).toUpperCase(); }
   var doc2 = await db.collection("users").doc(user.uid).get();
   if(doc2.exists && doc2.data().bio){ document.getElementById("bio").innerText = doc2.data().bio; }
+  loadMyPosts(user.uid);
 });
+
+// ===== YE NAYA HAI - POST DIKHANE WALA =====
+async function loadMyPosts(uid){
+  try{
+    const snap = await db.collection("posts").where("uid","==",uid).get();
+    let photoHtml = "", videoHtml = "", total = 0;
+    let all = [];
+    snap.forEach(doc=>{ all.push(doc.data()); });
+    all.reverse();
+    all.forEach(p=>{
+      total++;
+      let mediaHtml = "";
+      if(p.type==="video" || p.type==="reel") mediaHtml = '<video src="'+p.media+'" controls></video>';
+      else if(p.media) mediaHtml = '<img src="'+p.media+'">';
+      let card = '<div class="post-card"><b>@'+(p.username||"User")+'</b><div>'+mediaHtml+'</div><p>'+(p.caption||"")+'</p></div>';
+      if(p.type==="video" || p.type==="reel") videoHtml += card;
+      else photoHtml += card;
+    });
+    document.getElementById("postCount").innerText = total;
+    if(photoHtml){
+      document.getElementById("empty-posts").classList.remove("show");
+      document.getElementById("myPosts").innerHTML = photoHtml;
+    }
+    if(videoHtml){
+      document.getElementById("empty-reels").classList.remove("show");
+      document.getElementById("myReels").innerHTML = videoHtml;
+    }
+  }catch(e){
+    console.log("Load error:", e);
+  }
+}
 
 function switchTab(tab){
   document.getElementById("tab-posts").classList.remove("active");
@@ -166,5 +202,4 @@ function switchTab(tab){
 }
 </script>
 </body>
-                              </html>
-                                                                                        
+                          </html>
