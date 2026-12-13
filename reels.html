@@ -6,47 +6,47 @@
 <title>Reels - Mulberry</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
-body{background:#000}
-.wrap{max-width:420px;margin:0 auto;background:#000;position:relative}
-/* TOP - SIRF SEARCH LEFT ME */
-.topbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;z-index:20;background:linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)}
-.search-btn{width:38px;height:38px;border:none;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(5px)}
+html,body{height:100%;overflow:hidden;background:#000}
+body{padding-bottom:0}
+.wrap{max-width:420px;margin:0 auto;background:#000;position:relative;height:100dvh}
+/* SCROLL SNAP - PURA VIDEO SCROLL HOGA, HALF NAHI */
+.scroll-box{height:calc(100dvh - 60px);overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.scroll-box::-webkit-scrollbar{display:none}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;z-index:20;background:linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);pointer-events:none}
+.search-btn{width:38px;height:38px;border:none;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto}
 .search-btn svg{width:20px;height:20px;fill:#fff}
-.top-title{color:#fff;font-size:16px;font-weight:700;letter-spacing:0.5px}
+.top-title{color:#fff;font-size:16px;font-weight:700}
 .top-spacer{width:38px}
-/* FULL SCREEN REEL */
-.reel{position:relative;height:100vh;height:100dvh;width:100%;overflow:hidden;background:#000;scroll-snap-align:start}
-.reel video{width:100%;height:100%;object-fit:cover;display:block}
-.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.3) 100%);pointer-events:none}
-/* BOTTOM INFO - LEFT */
-.reel-info{position:absolute;bottom:78px;left:14px;right:78px;color:#fff;z-index:10}
+.reel{position:relative;height:calc(100dvh - 60px);width:100%;overflow:hidden;background:#111;scroll-snap-align:start;scroll-snap-stop:always;flex-shrink:0}
+.reel video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.35) 100%);pointer-events:none}
+.reel-info{position:absolute;bottom:18px;left:14px;right:78px;color:#fff;z-index:10}
 .user-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0;border:2px solid #fff}
-.user-name{font-weight:700;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,0.6)}
-.user-sub{font-size:12px;color:rgba(255,255,255,0.85)}
-.follow-btn{background:#fff;color:#000;border:none;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;margin-left:2px}
+.user-name{font-weight:700;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+.caption{font-size:14px;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+.music{font-size:12px;color:rgba(255,255,255,0.9);margin-top:8px}
+.follow-btn{background:#fff;color:#000;border:none;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
 .follow-btn.following{background:#6a0dad;color:#fff}
-.caption{font-size:14px;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,0.6)}
-.caption b{color:#fff}
-.music{font-size:12px;color:rgba(255,255,255,0.9);margin-top:8px;display:flex;align-items:center;gap:6px}
-/* RIGHT ACTIONS - PROFESSIONAL SVG, TRANSPARENT */
-.actions{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:18px;z-index:10;align-items:center}
+.actions{position:absolute;right:12px;bottom:24px;display:flex;flex-direction:column;gap:16px;z-index:10;align-items:center}
 .act{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:none;color:#fff}
-.act-circle{width:50px;height:50px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);transition:0.2s}
-.act-circle:active{transform:scale(0.9)}
+.act-circle{width:50px;height:50px;background:rgba(255,255,255,0.18);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .act svg{width:26px;height:26px;fill:#fff}
-.act.active .act-circle{background:rgba(255,255,255,0.25)}
 .act.active.like .act-circle{background:rgba(255,255,255,0.25)}
 .act.active.like svg{fill:#ff2d55}
+.act.active.save .act-circle{background:#6a0dad}
 .act span{font-size:12px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
 .act .mini-ava{width:50px;height:50px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff}
 .progress{position:absolute;bottom:0;left:0;height:3px;background:#6a0dad;width:0%;z-index:11}
-.mute-btn{position:absolute;top:62px;right:14px;background:rgba(0,0,0,0.45);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer;z-index:11}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;padding:8px 0;z-index:30}
+.mute-btn{position:absolute;top:62px;right:14px;background:rgba(0,0,0,0.5);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer;z-index:11}
+.tap-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
+.tap-play span{font-size:60px;opacity:0;transition:0.3s}
+.tap-play.show span{opacity:0.9}
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;padding:8px 0;z-index:30;height:60px}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#888;gap:2px}
 .bottom-nav a.active{color:#fff}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
-.mul-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:11px 20px;border-radius:25px;font-size:13px;font-weight:600;z-index:1000;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.mul-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:11px 20px;border-radius:25px;font-size:13px;font-weight:600;z-index:1000;display:none}
 </style>
 </head>
 <body>
@@ -56,9 +56,9 @@ body{background:#000}
 <div class="top-title">Reels</div>
 <div class="top-spacer"></div>
 </div>
+<div class="scroll-box" id="scrollBox">
 <div id="reelsContainer"></div>
 </div>
-<div class="mul-toast" id="mulToast">Done</div>
 <div class="bottom-nav">
 <a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html" class="active"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
@@ -66,6 +66,8 @@ body{background:#000}
 <a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
 <a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
+</div>
+<div class="mul-toast" id="mulToast">Done</div>
 <script>
 function showToast(msg){
   var t = document.getElementById("mulToast");
@@ -77,17 +79,18 @@ window.alert = function(msg){ showToast(msg); };
 
 var baseNames = ["Ayesha Khan","Ali Raza","Sara Malik","Usman Ali","Mahnoor","Bilal Ahmed","Fatima Jaan","Hassan King","Zara Queen","Ahmad Viral"];
 var baseColors = ["#e11d48","#2563eb","#db2777","#059669","#7c3aed","#ea580c","#0891b2","#4d7c0f","#be185d","#1d4ed8"];
+// NAYE RELIABLE VIDEOS - BLACK NAHI HONGE
 var baseVideos = [
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+  { url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", poster: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400" },
+  { url: "https://cdn.pixabay.com/video/2020/05/25/40130-424930032_large.mp4", poster: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400" },
+  { url: "https://cdn.pixabay.com/video/2020/05/11/38064-418406931_large.mp4", poster: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400" },
+  { url: "https://cdn.pixabay.com/video/2019/10/09/27438-366334810_large.mp4", poster: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400" },
+  { url: "https://cdn.pixabay.com/video/2020/06/28/43409-434264511_large.mp4", poster: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400" },
+  { url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", poster: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400" },
+  { url: "https://cdn.pixabay.com/video/2020/05/25/40130-424930032_large.mp4", poster: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400" },
+  { url: "https://cdn.pixabay.com/video/2020/05/11/38064-418406931_large.mp4", poster: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400" },
+  { url: "https://cdn.pixabay.com/video/2019/10/09/27438-366334810_large.mp4", poster: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400" },
+  { url: "https://cdn.pixabay.com/video/2020/06/28/43409-434264511_large.mp4", poster: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400" }
 ];
 var captions = [
   "Morning vibes in Lahore! #mulberry #viral",
@@ -106,7 +109,7 @@ var container = document.getElementById("reelsContainer");
 var loaded = 0;
 var liked = {};
 var followed = {};
-var saved = {};
+var savedList = JSON.parse(localStorage.getItem("mulberry_saved") || "[]");
 
 function heartSVG(){ return '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; }
 function commentSVG(){ return '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>'; }
@@ -115,15 +118,17 @@ function saveSVG(){ return '<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .
 
 function createReel(i){
   var u = { name: baseNames[i % baseNames.length], color: baseColors[i % baseColors.length] };
-  var videoUrl = baseVideos[i % baseVideos.length];
+  var v = baseVideos[i % baseVideos.length];
   var cap = captions[i % captions.length];
   var likeCount = 120 + ((i * 37) % 800);
   var commentCount = 12 + ((i * 19) % 200);
   var shareCount = 8 + ((i * 11) % 100);
+  var isSaved = savedList.some(function(s){ return s.index === i; });
   var div = document.createElement("div");
   div.className = "reel";
   div.id = "reel" + i;
-  div.innerHTML = '<video src="'+videoUrl+'" loop playsinline muted preload="metadata" onclick="togglePlay('+i+')"></video>'
+  div.innerHTML = '<video src="'+v.url+'" poster="'+v.poster+'" loop playsinline muted autoplay preload="auto"></video>'
+    + '<div class="tap-play" id="tap'+i+'"><span>▶️</span></div>'
     + '<div class="progress" id="prog'+i+'"></div>'
     + '<button class="mute-btn" id="mute'+i+'" onclick="toggleMute('+i+')">🔇</button>'
     + '<div class="reel-info">'
@@ -135,9 +140,10 @@ function createReel(i){
     + '<button class="act like" id="like'+i+'" onclick="toggleLike('+i+')"><span class="act-circle">'+heartSVG()+'</span><span id="likeCount'+i+'">'+likeCount+'</span></button>'
     + '<button class="act" onclick="showToast(\'Comments coming soon\')"><span class="act-circle">'+commentSVG()+'</span><span>'+commentCount+'</span></button>'
     + '<button class="act" onclick="showToast(\'Link Copied!\')"><span class="act-circle">'+shareSVG()+'</span><span>'+shareCount+'</span></button>'
-    + '<button class="act" id="save'+i+'" onclick="toggleSave('+i+')"><span class="act-circle">'+saveSVG()+'</span><span>Save</span></button>'
+    + '<button class="act save '+(isSaved ? 'active' : '')+'" id="save'+i+'" onclick="toggleSave('+i+')"><span class="act-circle">'+saveSVG()+'</span><span>Save</span></button>'
     + '<button class="act"><span class="mini-ava" style="background:'+u.color+'">'+u.name.charAt(0)+'</span></button>'
     + '</div>';
+  div.querySelector("video").addEventListener("click", function(){ togglePlay(i); });
   return div;
 }
 
@@ -153,10 +159,18 @@ function observeReels(){
       entries.forEach(function(e){
         var v = e.target.querySelector("video");
         var idx = parseInt(e.target.id.replace("reel",""));
-        if(e.isIntersecting){ v.play().catch(function(){}); if(idx >= loaded - 2) loadMore(); }
-        else { v.pause(); }
+        if(e.isIntersecting){
+          // Sab band karo, sirf ye chalao
+          document.querySelectorAll(".reel video").forEach(function(ov){ if(ov !== v) ov.pause(); });
+          v.play().catch(function(){
+            // Agar autoplay block ho to tap pe chalega
+            var tap = document.getElementById("tap"+idx);
+            if(tap) tap.classList.add("show");
+          });
+          if(idx >= loaded - 2) loadMore();
+        } else { v.pause(); }
       });
-    }, { threshold: 0.6 });
+    }, { threshold: 0.7, root: document.getElementById("scrollBox") });
   }
   document.querySelectorAll(".reel").forEach(function(r){
     if(!r.dataset.observed){ r.dataset.observed="1"; observer.observe(r); }
@@ -177,18 +191,33 @@ function toggleFollow(i, name){
 }
 function toggleSave(i){
   var el = document.getElementById("save"+i);
-  if(saved[i]){ saved[i]=false; el.classList.remove("active"); showToast("Removed from Saved"); }
-  else { saved[i]=true; el.classList.add("active"); showToast("Saved!"); }
+  var u = { name: baseNames[i % baseNames.length], color: baseColors[i % baseColors.length] };
+  var v = baseVideos[i % baseVideos.length];
+  var cap = captions[i % captions.length];
+  var exists = savedList.findIndex(function(s){ return s.index === i; });
+  if(exists >= 0){
+    savedList.splice(exists, 1);
+    el.classList.remove("active");
+    showToast("Removed from Saved");
+  } else {
+    savedList.push({ index: i, name: u.name, color: u.color, video: v.url, poster: v.poster, caption: cap });
+    el.classList.add("active");
+    showToast("Saved to Profile!");
+  }
+  localStorage.setItem("mulberry_saved", JSON.stringify(savedList));
 }
 function togglePlay(i){
   var v = document.querySelector("#reel"+i+" video");
-  if(v.paused) v.play(); else v.pause();
+  var tap = document.getElementById("tap"+i);
+  if(v.paused){ v.play(); if(tap) tap.classList.remove("show"); }
+  else { v.pause(); if(tap) tap.classList.add("show"); }
 }
 function toggleMute(i){
   var v = document.querySelector("#reel"+i+" video");
   var b = document.getElementById("mute"+i);
   v.muted = !v.muted;
   b.innerText = v.muted ? "🔇" : "🔊";
+  if(!v.muted) v.play();
 }
 
 loadMore();
@@ -203,6 +232,11 @@ setInterval(function(){
     }
   });
 }, 300);
+
+// Pehli dafa touch karne pe sound on karne ki permission
+document.addEventListener("touchstart", function(){
+  document.querySelectorAll(".reel video").forEach(function(v){ v.play().catch(function(){}); });
+}, { once: true });
 </script>
 </body>
-  </html>
+</html>
