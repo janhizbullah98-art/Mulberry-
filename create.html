@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
-body{background:#fff}
+body{background:#fff;padding-bottom:90px}
 .wrap{max-width:420px;margin:0 auto;padding:16px}
 .top{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #e4e6eb}
 .top-left{display:flex;align-items:center;gap:12px}
@@ -27,12 +27,21 @@ body{background:#fff}
 .field label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
 .field textarea,.field input{width:100%;border:1px solid #e4e6eb;border-radius:10px;padding:12px;font-size:15px;outline:none}
 .field textarea{min-height:90px;resize:none}
-.field textarea:focus,.field input:focus{border-color:#6a0dad}
 .hash-preview{margin-top:8px;font-size:14px;color:#6a0dad}
-.hash-preview span{margin-right:6px}
-.progress{height:6px;background:#e4e6eb;border-radius:10px;margin-top:12px;overflow:hidden;display:none}
-.progress div{height:100%;background:#6a0dad;width:0%}
 .note{font-size:12px;color:#65676b;text-align:center;margin-top:14px}
+.mul-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#6a0dad;color:#fff;padding:12px 22px;border-radius:25px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;z-index:1000;opacity:0;pointer-events:none;transition:0.3s;box-shadow:0 4px 20px rgba(106,13,173,0.4);white-space:nowrap;max-width:90vw}
+.mul-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mul-toast.error{background:#e11d48}
+.mini-bar{position:fixed;left:12px;right:12px;bottom:76px;background:#fff;color:#111;border:1px solid #e4e6eb;border-radius:12px;padding:12px 14px;display:none;z-index:99;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+.mini-bar.show{display:block}
+.mini-bar .row{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.mini-bar .bar{height:5px;background:#f0f2f5;border-radius:10px;margin-top:8px;overflow:hidden}
+.mini-bar .bar div{height:100%;background:#6a0dad;width:0%;transition:0.3s}
+.mini-bar .sub{font-size:11px;color:#65676b;margin-top:6px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
+.bottom-nav a.active{color:#6a0dad}
+.bottom-nav svg{width:24px;height:24px;fill:currentColor}
 </style>
 </head>
 <body>
@@ -47,17 +56,18 @@ body{background:#fff}
 <label>Video <input type="file" id="videoInput" accept="video/*" hidden></label>
 </div>
 <div class="preview" id="preview"></div>
-<div class="progress" id="progress"><div id="progressBar"></div></div>
-<div class="field">
-<label>Description</label>
-<textarea id="caption" placeholder="Write a description..."></textarea>
+<div class="field"><label>Description</label><textarea id="caption" placeholder="Write a description..."></textarea></div>
+<div class="field"><label>Hashtags</label><input type="text" id="hashtags" placeholder="#mulberry #viral" oninput="showHashtags()"><div class="hash-preview" id="hashPreview"></div></div>
+<p class="note">Photo → Firebase | Video → Cloudinary<br>Photo & Video Auto Compress hoga</p>
 </div>
-<div class="field">
-<label>Hashtags</label>
-<input type="text" id="hashtags" placeholder="#mulberry #viral #trending" oninput="showHashtags()">
-<div class="hash-preview" id="hashPreview"></div>
-</div>
-<p class="note">Photo goes to Firebase | Video goes to Cloudinary</p>
+<div class="mini-bar" id="miniBar"><div class="row"><span id="miniText">Uploading...</span><span id="miniPct">0%</span></div><div class="bar"><div id="miniFill"></div></div><div class="sub">You can browse other pages</div></div>
+<div class="mul-toast" id="mulToast"><span id="toastIcon">✅</span><span id="toastMsg">Done</span></div>
+<div class="bottom-nav">
+<a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
+<a href="create.html" class="active"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
+<a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
+<a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
 <script>
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
@@ -74,83 +84,94 @@ auth.onAuthStateChanged(async (u)=>{
   document.getElementById("uname").innerText = "@"+name;
   document.getElementById("ava").innerText = name.charAt(0).toUpperCase();
 });
-function handleFile(file, type){
-  selectedFile = file; fileType = type;
-  const url = URL.createObjectURL(file);
-  if(type==="photo") document.getElementById("preview").innerHTML = '<img src="'+url+'">';
-  else document.getElementById("preview").innerHTML = '<video src="'+url+'" controls></video>';
-}
+function handleFile(file, type){ selectedFile = file; fileType = type; const url = URL.createObjectURL(file); if(type==="photo") document.getElementById("preview").innerHTML = '<img src="'+url+'">'; else document.getElementById("preview").innerHTML = '<video src="'+url+'" controls></video>'; }
 document.getElementById("photoInput").addEventListener("change", e=>{ if(e.target.files[0]) handleFile(e.target.files[0],"photo"); });
 document.getElementById("videoInput").addEventListener("change", e=>{ if(e.target.files[0]) handleFile(e.target.files[0],"video"); });
-function showHashtags(){
-  let val = document.getElementById("hashtags").value;
-  let tags = val.split(" ").filter(t=>t.trim()!=="");
-  let html = "";
-  tags.forEach(t=>{ let tag = t.startsWith("#") ? t : "#"+t; html += "<span>"+tag+"</span>"; });
-  document.getElementById("hashPreview").innerHTML = html;
+function showHashtags(){ let val = document.getElementById("hashtags").value; let tags = val.split(" ").filter(t=>t.trim()!==""); let html=""; tags.forEach(t=>{ let tag = t.startsWith("#") ? t : "#"+t; html += "<span>"+tag+" </span>"; }); document.getElementById("hashPreview").innerHTML = html; }
+function showToast(msg, isError){
+  let t = document.getElementById("mulToast");
+  document.getElementById("toastMsg").innerText = msg;
+  document.getElementById("toastIcon").innerText = isError ? "❌" : "✅";
+  t.classList.toggle("error", !!isError);
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2500);
 }
-// PHOTO KO CHOTA KARNE WALA FUNCTION
-function compressImage(file){
+function setMini(pct, text){ document.getElementById("miniBar").classList.add("show"); document.getElementById("miniFill").style.width=pct+"%"; document.getElementById("miniPct").innerText=pct+"%"; if(text) document.getElementById("miniText").innerText=text; }
+function compressImage(file){ return new Promise((resolve)=>{ const img=new Image(); img.onload=()=>{ const canvas=document.createElement("canvas"); let w=img.width,h=img.height; let max=800; if(w>max){h=h*max/w;w=max;} if(h>max){w=w*max/h;h=max;} canvas.width=w; canvas.height=h; canvas.getContext("2d").drawImage(img,0,0,w,h); resolve(canvas.toDataURL("image/jpeg",0.7)); }; img.src=URL.createObjectURL(file); }); }
+// ===== VIDEO AUTO COMPRESS =====
+function compressVideo(file){
   return new Promise((resolve)=>{
-    const img = new Image();
-    img.onload = ()=>{
+    // Agar video pehle se chota hai (15MB se kam) to waisa hi bhejo
+    if(file.size < 15*1024*1024){ resolve(file); return; }
+    const video = document.createElement("video");
+    video.muted = true; video.playsInline = true;
+    video.src = URL.createObjectURL(file);
+    video.onloadedmetadata = ()=>{
       const canvas = document.createElement("canvas");
-      let w = img.width, h = img.height;
-      let max = 800;
-      if(w > max){ h = h * max / w; w = max; }
-      if(h > max){ w = w * max / h; h = max; }
+      let w = video.videoWidth, h = video.videoHeight;
+      let maxW = 640;
+      if(w > maxW){ h = h * maxW / w; w = maxW; }
       canvas.width = w; canvas.height = h;
-      canvas.getContext("2d").drawImage(img,0,0,w,h);
-      resolve(canvas.toDataURL("image/jpeg", 0.7));
+      const ctx = canvas.getContext("2d");
+      const stream = canvas.captureStream(30);
+      // Audio bhi rakho agar ho
+      let combined = stream;
+      try{
+        const audioCtx = new AudioContext();
+        const src = audioCtx.createMediaElementSource(video);
+        const dest = audioCtx.createMediaStreamDestination();
+        src.connect(dest);
+        combined = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      }catch(e){}
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+      const rec = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 800000 });
+      let chunks = [];
+      rec.ondataavailable = e=>{ if(e.data.size>0) chunks.push(e.data); };
+      rec.onstop = ()=>{ const blob = new Blob(chunks, {type:"video/webm"}); resolve(new File([blob], "video.webm", {type:"video/webm"})); };
+      video.play();
+      rec.start(250);
+      const draw = ()=>{ if(video.ended || video.paused){ rec.stop(); return; } ctx.drawImage(video,0,0,w,h); requestAnimationFrame(draw); };
+      draw();
+      video.onended = ()=>{ try{rec.stop();}catch(e){} };
     };
-    img.src = URL.createObjectURL(file);
+    video.onerror = ()=>{ resolve(file); };
   });
 }
 async function doPost(){
   const desc = document.getElementById("caption").value.trim();
   const hash = document.getElementById("hashtags").value.trim();
-  if(!selectedFile){ alert("Please select a Photo or Video first!"); return; }
-  if(!desc){ alert("Please write a Description!"); return; }
-  const btn = document.getElementById("postBtnTop"); btn.disabled = true; btn.innerText = "Uploading...";
-  document.getElementById("progress").style.display = "block";
-  document.getElementById("progressBar").style.width = "30%";
+  if(!selectedFile){ showToast("Select Photo or Video first", true); return; }
+  if(!desc){ showToast("Write Description first", true); return; }
+  const btn = document.getElementById("postBtnTop"); btn.disabled=true; btn.innerText="Uploading...";
+  setMini(10, "Compressing...");
   try{
     let name = localStorage.getItem("mulberry_username") || currentUser.displayName || "User";
     let mediaUrl = "";
-    if(fileType === "photo"){
+    if(fileType==="photo"){
       mediaUrl = await compressImage(selectedFile);
-      console.log("Photo size:", mediaUrl.length);
+      setMini(60,"Saving...");
     } else {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("upload_preset", UPLOAD_PRESET);
-      const res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload", { method: "POST", body: formData });
+      showToast("Compressing Video...");
+      setMini(30,"Compressing Video...");
+      let compressed = await compressVideo(selectedFile);
+      setMini(55,"Uploading Video...");
+      const formData = new FormData(); formData.append("file", compressed); formData.append("upload_preset", UPLOAD_PRESET);
+      const res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload", { method:"POST", body:formData });
       const data = await res.json();
-      if(!data.secure_url){ throw new Error("Video upload failed. Check Preset"); }
-      mediaUrl = data.secure_url;
+      if(!data.secure_url){ throw new Error("Upload Failed - Try Small Video"); }
+      mediaUrl = data.secure_url; setMini(75,"Saving...");
     }
-    document.getElementById("progressBar").style.width = "80%";
-    let fullCaption = desc;
-    if(hash) fullCaption += "\n" + hash;
-    await db.collection("posts").add({
-      uid: currentUser.uid,
-      username: name,
-      caption: fullCaption,
-      description: desc,
-      hashtags: hash,
-      media: mediaUrl,
-      type: fileType || "photo",
-      createdAt: Date.now(),
-      likes: 0
-    });
-    document.getElementById("progressBar").style.width = "100%";
-    alert("Posted Successfully!");
-    window.location.href = "profile.html";
+    let fullCaption = desc; if(hash) fullCaption += "\n" + hash;
+    await db.collection("posts").add({ uid:currentUser.uid, username:name, caption:fullCaption, description:desc, hashtags:hash, media:mediaUrl, type:fileType||"photo", createdAt:Date.now(), likes:0 });
+    setMini(100,"Done!");
+    showToast("Posted! Done");
+    setTimeout(()=>{ document.getElementById("miniBar").classList.remove("show"); window.location.href="profile.html"; }, 900);
   }catch(e){
-    alert("Error: " + e.message);
-    btn.disabled = false; btn.innerText = "Post";
+    document.getElementById("miniBar").classList.remove("show");
+    showToast(e.message, true);
+    btn.disabled=false; btn.innerText="Post";
   }
 }
 </script>
 </body>
-</html>
+                                                                                                                  </html>
