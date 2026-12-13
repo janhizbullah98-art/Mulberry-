@@ -58,7 +58,7 @@ body{background:#fff;padding-bottom:90px}
 <div class="preview" id="preview"></div>
 <div class="field"><label>Description</label><textarea id="caption" placeholder="Write a description..."></textarea></div>
 <div class="field"><label>Hashtags</label><input type="text" id="hashtags" placeholder="#mulberry #viral" oninput="showHashtags()"><div class="hash-preview" id="hashPreview"></div></div>
-<p class="note" id="noteText">Photo - Firebase | Video - Cloudinary</p>
+<p class="note" id="noteText">Photo - Firebase | Video - Free Host</p>
 </div>
 <div class="mini-bar" id="miniBar"><div class="row"><span id="miniText">Uploading...</span><span id="miniPct">0%</span></div><div class="bar"><div id="miniFill"></div></div><div class="sub" id="miniSub">Upload is running, do not close this page</div></div>
 <div class="mul-toast" id="mulToast"><span id="toastIcon">✅</span><span id="toastMsg">Done</span></div>
@@ -75,9 +75,6 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-const CLOUD_NAME = "ww25gqspm";
-const UPLOAD_PRESET = "mulberry";
-const CLOUD_API_KEY = "619138756126463";
 let selectedFile = null;
 let fileType = "";
 let currentUser = null;
@@ -148,14 +145,12 @@ function compressImage(file){
     img.src = URL.createObjectURL(file);
   });
 }
-function uploadVideoXHR(file){
+function uploadVideoFree(file){
   return new Promise(function(resolve, reject){
     var formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", UPLOAD_PRESET);
-    formData.append("api_key", CLOUD_API_KEY);
     var xhr = new XMLHttpRequest();
-    xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", true);
+    xhr.open("POST", "https://0x0.st", true);
     xhr.upload.onprogress = function(e){
       if(e.lengthComputable){
         var pct = Math.round((e.loaded/e.total)*85);
@@ -163,13 +158,11 @@ function uploadVideoXHR(file){
       }
     };
     xhr.onload = function(){
-      try{
-        var data = JSON.parse(xhr.responseText);
-        if(data.secure_url) resolve(data.secure_url);
-        else reject(new Error(data.error ? data.error.message : "Upload Failed"));
-      }catch(err){ reject(new Error("Upload Failed - Check Internet")); }
+      var url = xhr.responseText.trim();
+      if(xhr.status === 200 && url.startsWith("http")) resolve(url);
+      else reject(new Error("Upload Failed - Try Again"));
     };
-    xhr.onerror = function(){ reject(new Error("Internet / Cloudinary Error")); };
+    xhr.onerror = function(){ reject(new Error("Internet Error - Try Again")); };
     xhr.send(formData);
   });
 }
@@ -190,8 +183,8 @@ async function doPost(){
       mediaUrl = await compressImage(selectedFile);
       setMini(70, "Saving...");
     } else {
-      if(selectedFile.size > 100*1024*1024){ throw new Error("Video is over 100MB, select small video"); }
-      mediaUrl = await uploadVideoXHR(selectedFile);
+      if(selectedFile.size > 200*1024*1024){ throw new Error("Video is over 200MB, select small video"); }
+      mediaUrl = await uploadVideoFree(selectedFile);
       setMini(90, "Saving...");
     }
     var fullCaption = desc;
@@ -210,4 +203,4 @@ async function doPost(){
 }
 </script>
 </body>
-  </html>
+</html>
