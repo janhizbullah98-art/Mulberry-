@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Profile - Mulberry</title>
+<title>Mulberry</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
@@ -12,29 +12,31 @@
 body{background:#f0f2f5;padding:0 0 90px}
 a{text-decoration:none;color:inherit}
 .wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh}
+/* Top Bar */
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e4e6eb}
 .logo{font-size:26px;font-weight:700;color:#6a0dad}
 .logo span{color:#050505}
-.menu-btn{width:36px;height:36px;border:none;background:#f0f2f5;border-radius:50%;cursor:pointer;font-size:18px}
-.profile{padding:20px 16px 12px;text-align:center}
-.avatar{width:100px;height:100px;border-radius:50%;background:#6a0dad;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#fff;margin:0 auto 10px;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.username{font-size:22px;font-weight:700}
-.bio{font-size:14px;color:#050505;margin-top:8px}
-.stats{display:flex;justify-content:space-around;padding:16px 0;border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;margin:16px 0}
-.stats div{text-align:center}
-.stats b{display:block;font-size:18px}
-.stats span{font-size:13px;color:#65676b}
-.tabs{display:flex;border-bottom:1px solid #e4e6eb;margin-top:8px}
-.tabs div{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:#65676b;cursor:pointer}
-.tabs div.active{color:#6a0dad;border-bottom:2px solid #6a0dad}
-.empty-box{padding:50px 20px;text-align:center;display:none}
-.empty-box.show{display:block}
-.empty-icon{font-size:50px;margin-bottom:12px}
-.empty-title{font-size:17px;font-weight:700;margin-bottom:6px}
-.empty-text{font-size:14px;color:#65676b;margin-bottom:18px}
-.create-now-btn{background:#6a0dad;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.top-icons{display:flex;gap:12px}
+.top-icons a{width:36px;height:36px;background:#f0f2f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+/* Create Post Box */
+.create-box{display:flex;gap:10px;padding:14px 16px;border-bottom:1px solid #e4e6eb;align-items:center}
+.avatar-mini{width:40px;height:40px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;overflow:hidden}
+.avatar-mini img{width:100%;height:100%;object-fit:cover}
+.create-input{flex:1;background:#f0f2f5;border:none;padding:11px 14px;border-radius:20px;font-size:14px;cursor:pointer;color:#65676b;text-align:left}
+/* Post */
+.post{padding:14px 16px;border-bottom:1px solid #e4e6eb}
+.post-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.post-head b{font-size:15px}
+.post-head span{font-size:12px;color:#65676b;display:block}
+.post-text{font-size:15px;line-height:1.5;margin-bottom:10px}
+.post-img{width:100%;border-radius:10px;background:#f0f2f5;height:280px;display:flex;align-items:center;justify-content:center;font-size:50px}
+.post-actions{display:flex;justify-content:space-around;padding-top:10px;border-top:1px solid #f0f2f5;margin-top:10px}
+.post-actions button{border:none;background:none;font-size:14px;color:#65676b;cursor:pointer;padding:6px}
+.welcome{padding:30px 20px;text-align:center}
+.welcome h2{font-size:22px;margin-bottom:8px}
+.welcome p{color:#65676b;font-size:14px;margin-bottom:16px}
+.welcome-btn{background:#6a0dad;color:#fff;border:none;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer}
+/* Bottom Nav */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -43,59 +45,36 @@ a{text-decoration:none;color:inherit}
 </head>
 <body>
 <div class="wrap">
+
 <div class="topbar">
 <div class="logo">Mulberry<span>.</span></div>
-<button class="menu-btn" onclick="alert('Menu baad me add hoga')">☰</button>
-</div>
-
-<div class="profile">
-<div class="avatar" id="avatar">M</div>
-<div class="username" id="username">Loading...</div>
-<div class="bio" id="bio">Welcome to Mulberry 💜</div>
-<div class="stats">
-<div><b>0</b><span>Posts</span></div>
-<div><b>0</b><span>Followers</span></div>
-<div><b>0</b><span>Following</span></div>
+<div class="top-icons">
+<a href="alerts.html">🔔</a>
+<a href="profile.html">👤</a>
 </div>
 </div>
 
-<div class="tabs">
-<div class="active" id="tab-posts" onclick="switchTab('posts')">Posts</div>
-<div id="tab-reels" onclick="switchTab('reels')">Reels</div>
-<div id="tab-saved" onclick="switchTab('saved')">Saved</div>
+<div class="create-box">
+<div class="avatar-mini" id="miniAvatar">M</div>
+<button class="create-input" onclick="window.location.href='create.html'">What's on your mind?</button>
 </div>
 
-<div id="section-posts">
-<div class="empty-box show">
-<div class="empty-icon">📷</div>
-<div class="empty-title">No posts yet</div>
-<div class="empty-text">Share your first photo with the world</div>
-<button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
+<div class="welcome" id="welcomeBox">
+<h2>Welcome to Mulberry 💜</h2>
+<p>Connect with friends and the world around you.</p>
+<button class="welcome-btn" onclick="window.location.href='create.html'">Create Your First Post</button>
 </div>
-</div>
-<div id="section-reels" style="display:none">
-<div class="empty-box show">
-<div class="empty-icon">🎬</div>
-<div class="empty-title">No reels yet</div>
-<div class="empty-text">Create your first reel</div>
-<button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
-</div>
-</div>
-<div id="section-saved" style="display:none">
-<div class="empty-box show">
-<div class="empty-icon">🔖</div>
-<div class="empty-title">Nothing saved</div>
-<div class="empty-text">Save posts and reels to see them here</div>
-</div>
-</div>
+
+<div id="feed"></div>
+
 </div>
 
 <div class="bottom-nav">
-<a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="index.html" class="active"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
 <a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
 <a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
-<a href="profile.html" class="active"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
+<a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
 
 <script>
@@ -113,57 +92,21 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-async function askUsername(user){
-  while(true){
-    var u = prompt("Choose your Username (Unique hona chahiye):", "");
-    if(!u) continue;
-    u = u.trim();
-    if(u.length < 3){ alert("Kam se kam 3 letters"); continue; }
-    if(u.includes(" ")){ alert("Space nahi"); continue; }
-    var check = await db.collection("usernames").doc(u.toLowerCase()).get();
-    if(check.exists){ alert("Ye Username pehle se liya hua hai! Koi aur try karo."); continue; }
-    await db.collection("usernames").doc(u.toLowerCase()).set({uid:user.uid, username:u, email:user.email});
-    await db.collection("users").doc(user.uid).set({username:u, email:user.email}, {merge:true});
-    await user.updateProfile({displayName:u});
-    localStorage.setItem("mulberry_username", u);
-    return u;
-  }
-}
-
 auth.onAuthStateChanged(async (user)=>{
-  if(!user){ window.location.href="login.html"; return; }
-  var username = localStorage.getItem("mulberry_username") || "";
-  // Agar local me nahi hai to Firestore se lo
-  if(!username || username==="Mulberry" || username==="Mulberry User"){
-    var doc = await db.collection("users").doc(user.uid).get();
-    if(doc.exists && doc.data().username && doc.data().username!=="Mulberry"){
-      username = doc.data().username;
-    } else if(user.displayName && user.displayName!=="Mulberry"){
-      username = user.displayName;
-    } else {
-      // Agar kahin bhi nahi hai to ab mango - 1 dafa
-      username = await askUsername(user);
-    }
-    localStorage.setItem("mulberry_username", username);
+  if(!user){
+    // Home pe login ke bagair bhi rehne do, logout nahi karna
+    return;
   }
-  document.getElementById("username").innerText = "@" + username;
-  var avatar = document.getElementById("avatar");
-  if(user.photoURL){ avatar.innerHTML = '<img src="'+user.photoURL+'">'; }
-  else { avatar.innerText = username.charAt(0).toUpperCase(); }
-  var doc2 = await db.collection("users").doc(user.uid).get();
-  if(doc2.exists && doc2.data().bio){ document.getElementById("bio").innerText = doc2.data().bio; }
+  var username = localStorage.getItem("mulberry_username") || user.displayName || "M";
+  if(user.displayName && user.displayName!=="Mulberry"){
+    username = user.displayName;
+  }
+  var doc = await db.collection("users").doc(user.uid).get();
+  if(doc.exists && doc.data().username){ username = doc.data().username; }
+  var mini = document.getElementById("miniAvatar");
+  if(user.photoURL){ mini.innerHTML = '<img src="'+user.photoURL+'">'; }
+  else { mini.innerText = username.charAt(0).toUpperCase(); }
 });
-
-function switchTab(tab){
-  document.getElementById("tab-posts").classList.remove("active");
-  document.getElementById("tab-reels").classList.remove("active");
-  document.getElementById("tab-saved").classList.remove("active");
-  document.getElementById("section-posts").style.display="none";
-  document.getElementById("section-reels").style.display="none";
-  document.getElementById("section-saved").style.display="none";
-  document.getElementById("tab-"+tab).classList.add("active");
-  document.getElementById("section-"+tab).style.display="block";
-}
 </script>
 </body>
   </html>
