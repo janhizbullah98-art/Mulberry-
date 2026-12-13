@@ -28,21 +28,27 @@ a{text-decoration:none;color:inherit}
 .tabs{display:flex;border-bottom:1px solid #e4e6eb;margin-top:8px}
 .tabs div{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:#65676b;cursor:pointer}
 .tabs div.active{color:#6a0dad;border-bottom:2px solid #6a0dad}
-.empty-box{padding:50px 20px;text-align:center;display:none}
-.empty-box.show{display:block}
-.empty-icon{font-size:50px;margin-bottom:12px}
-.empty-title{font-size:17px;font-weight:700;margin-bottom:6px}
-.empty-text{font-size:14px;color:#65676b;margin-bottom:18px}
-.create-now-btn{background:#6a0dad;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+/* 3x3 GRID - CHOTA CHOTA */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
-.grid img,.grid video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
-.post-card{padding:12px;border-bottom:1px solid #e4e6eb}
-.post-card img,.post-card video{width:100%;border-radius:10px;max-height:380px;object-fit:cover;margin-top:8px}
-.post-card p{font-size:14px;margin-top:8px;line-height:1.4}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
+.grid-item{aspect-ratio:1/1;position:relative;overflow:hidden;background:#f0f2f5;cursor:pointer}
+.grid-item img,.grid-item video{width:100%;height:100%;object-fit:cover;display:block}
+.create-tile{background:#f0f2f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1/1;cursor:pointer;border:2px dashed #6a0dad}
+.create-tile .plus{font-size:32px;color:#6a0dad;font-weight:300;line-height:1}
+.create-tile span{font-size:11px;font-weight:700;color:#6a0dad}
+.video-badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:10px}
+.empty-text{padding:30px 20px;text-align:center;color:#65676b;font-size:14px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:10}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
+/* FULL VIEW */
+.viewer{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
+.viewer.show{display:flex}
+.viewer-top{display:flex;justify-content:space-between;align-items:center;padding:14px;color:#fff}
+.viewer-top button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.viewer-media{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer-media img,.viewer-media video{max-width:100%;max-height:100%;object-fit:contain}
+.viewer-cap{padding:14px;color:#fff;font-size:14px;line-height:1.4;background:#111}
 </style>
 </head>
 <body>
@@ -51,7 +57,6 @@ a{text-decoration:none;color:inherit}
 <div class="logo">Mulberry<span>.</span></div>
 <button class="menu-btn" onclick="alert('Menu baad me add hoga')">☰</button>
 </div>
-
 <div class="profile">
 <div class="avatar" id="avatar">M</div>
 <div class="username" id="username">Loading...</div>
@@ -62,40 +67,23 @@ a{text-decoration:none;color:inherit}
 <div><b>0</b><span>Following</span></div>
 </div>
 </div>
-
 <div class="tabs">
 <div class="active" id="tab-posts" onclick="switchTab('posts')">Posts</div>
 <div id="tab-reels" onclick="switchTab('reels')">Reels</div>
 <div id="tab-saved" onclick="switchTab('saved')">Saved</div>
 </div>
-
 <div id="section-posts">
-<div class="empty-box show" id="empty-posts">
-<div class="empty-icon">📷</div>
-<div class="empty-title">No posts yet</div>
-<div class="empty-text">Share your first photo with the world</div>
-<button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
-</div>
-<div id="myPosts"></div>
+<div class="grid" id="grid-posts"></div>
+<div class="empty-text" id="empty-posts" style="display:none">No posts yet. Tap + to create!</div>
 </div>
 <div id="section-reels" style="display:none">
-<div class="empty-box show" id="empty-reels">
-<div class="empty-icon">🎬</div>
-<div class="empty-title">No reels yet</div>
-<div class="empty-text">Create your first reel</div>
-<button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
-</div>
-<div id="myReels"></div>
+<div class="grid" id="grid-reels"></div>
+<div class="empty-text" id="empty-reels" style="display:none">No reels yet. Tap + to create!</div>
 </div>
 <div id="section-saved" style="display:none">
-<div class="empty-box show">
-<div class="empty-icon">🔖</div>
-<div class="empty-title">Nothing saved</div>
-<div class="empty-text">Save posts and reels to see them here</div>
+<div class="empty-text">Nothing saved yet</div>
 </div>
 </div>
-</div>
-
 <div class="bottom-nav">
 <a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
@@ -103,31 +91,25 @@ a{text-decoration:none;color:inherit}
 <a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
 <a href="profile.html" class="active"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
-
+<div class="viewer" id="viewer">
+<div class="viewer-top"><b id="viewerUser">@user</b><button onclick="closeViewer()">✕</button></div>
+<div class="viewer-media" id="viewerMedia"></div>
+<div class="viewer-cap" id="viewerCap"></div>
+</div>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM",
-  authDomain: "mulberry-a0bfd.firebaseapp.com",
-  projectId: "mulberry-a0bfd",
-  storageBucket: "mulberry-a0bfd.firebasestorage.app",
-  messagingSenderId: "712690886357",
-  appId: "1:712690886357:web:4d470a58e8ef7393d1a45c",
-  measurementId: "G-YX0M0590KV"
-};
+const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth = firebase.auth(); const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-
+let allPosts = [];
 async function askUsername(user){
   while(true){
-    var u = prompt("Choose your Username (Unique hona chahiye):", "");
-    if(!u) continue;
-    u = u.trim();
+    var u = prompt("Choose your Username:", "");
+    if(!u) continue; u = u.trim();
     if(u.length < 3){ alert("Kam se kam 3 letters"); continue; }
     if(u.includes(" ")){ alert("Space nahi"); continue; }
     var check = await db.collection("usernames").doc(u.toLowerCase()).get();
-    if(check.exists){ alert("Ye Username pehle se liya hua hai! Koi aur try karo."); continue; }
+    if(check.exists){ alert("Ye Username pehle se liya hua hai!"); continue; }
     await db.collection("usernames").doc(u.toLowerCase()).set({uid:user.uid, username:u, email:user.email});
     await db.collection("users").doc(user.uid).set({username:u, email:user.email}, {merge:true});
     await user.updateProfile({displayName:u});
@@ -135,61 +117,60 @@ async function askUsername(user){
     return u;
   }
 }
-
 auth.onAuthStateChanged(async (user)=>{
   if(!user){ window.location.href="login.html"; return; }
   var username = localStorage.getItem("mulberry_username") || "";
   if(!username || username==="Mulberry" || username==="Mulberry User"){
     var doc = await db.collection("users").doc(user.uid).get();
-    if(doc.exists && doc.data().username && doc.data().username!=="Mulberry"){
-      username = doc.data().username;
-    } else if(user.displayName && user.displayName!=="Mulberry"){
-      username = user.displayName;
-    } else {
-      username = await askUsername(user);
-    }
+    if(doc.exists && doc.data().username && doc.data().username!=="Mulberry") username = doc.data().username;
+    else if(user.displayName && user.displayName!=="Mulberry") username = user.displayName;
+    else username = await askUsername(user);
     localStorage.setItem("mulberry_username", username);
   }
   document.getElementById("username").innerText = "@" + username;
   var avatar = document.getElementById("avatar");
-  if(user.photoURL){ avatar.innerHTML = '<img src="'+user.photoURL+'">'; }
-  else { avatar.innerText = username.charAt(0).toUpperCase(); }
+  if(user.photoURL) avatar.innerHTML = '<img src="'+user.photoURL+'">';
+  else avatar.innerText = username.charAt(0).toUpperCase();
   var doc2 = await db.collection("users").doc(user.uid).get();
-  if(doc2.exists && doc2.data().bio){ document.getElementById("bio").innerText = doc2.data().bio; }
-  loadMyPosts(user.uid);
+  if(doc2.exists && doc2.data().bio) document.getElementById("bio").innerText = doc2.data().bio;
+  // LIVE LISTENER - AB GHAIB NAHI HOGA
+  db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{
+    allPosts = [];
+    snap.forEach(doc=>{ allPosts.push(doc.data()); });
+    allPosts.reverse();
+    renderGrids();
+  }, err=>{ console.log(err); });
 });
-
-// ===== YE NAYA HAI - POST DIKHANE WALA =====
-async function loadMyPosts(uid){
-  try{
-    const snap = await db.collection("posts").where("uid","==",uid).get();
-    let photoHtml = "", videoHtml = "", total = 0;
-    let all = [];
-    snap.forEach(doc=>{ all.push(doc.data()); });
-    all.reverse();
-    all.forEach(p=>{
-      total++;
-      let mediaHtml = "";
-      if(p.type==="video" || p.type==="reel") mediaHtml = '<video src="'+p.media+'" controls></video>';
-      else if(p.media) mediaHtml = '<img src="'+p.media+'">';
-      let card = '<div class="post-card"><b>@'+(p.username||"User")+'</b><div>'+mediaHtml+'</div><p>'+(p.caption||"")+'</p></div>';
-      if(p.type==="video" || p.type==="reel") videoHtml += card;
-      else photoHtml += card;
-    });
-    document.getElementById("postCount").innerText = total;
-    if(photoHtml){
-      document.getElementById("empty-posts").classList.remove("show");
-      document.getElementById("myPosts").innerHTML = photoHtml;
-    }
-    if(videoHtml){
-      document.getElementById("empty-reels").classList.remove("show");
-      document.getElementById("myReels").innerHTML = videoHtml;
-    }
-  }catch(e){
-    console.log("Load error:", e);
-  }
+function renderGrids(){
+  document.getElementById("postCount").innerText = allPosts.length;
+  let photos = allPosts.filter(p=>p.type!=="video" && p.type!=="reel");
+  let videos = allPosts.filter(p=>p.type==="video" || p.type==="reel");
+  // POSTS GRID - PEHLA TILE CREATE NOW
+  let html = '<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
+  photos.forEach((p,i)=>{
+    let idx = allPosts.indexOf(p);
+    html += '<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+p.media+'"></div>';
+  });
+  document.getElementById("grid-posts").innerHTML = html;
+  document.getElementById("empty-posts").style.display = photos.length===0 ? "block" : "none";
+  // REELS GRID - PEHLA TILE BHI CREATE
+  let rhtml = '<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
+  videos.forEach(p=>{
+    let idx = allPosts.indexOf(p);
+    rhtml += '<div class="grid-item" onclick="openViewer('+idx+')"><video src="'+p.media+'" muted></video><span class="video-badge">▶ Reel</span></div>';
+  });
+  document.getElementById("grid-reels").innerHTML = rhtml;
+  document.getElementById("empty-reels").style.display = videos.length===0 ? "block" : "none";
 }
-
+function openViewer(idx){
+  let p = allPosts[idx];
+  document.getElementById("viewerUser").innerText = "@"+(p.username||"User");
+  if(p.type==="video" || p.type==="reel") document.getElementById("viewerMedia").innerHTML = '<video src="'+p.media+'" controls autoplay></video>';
+  else document.getElementById("viewerMedia").innerHTML = '<img src="'+p.media+'">';
+  document.getElementById("viewerCap").innerText = p.caption||"";
+  document.getElementById("viewer").classList.add("show");
+}
+function closeViewer(){ document.getElementById("viewer").classList.remove("show"); document.getElementById("viewerMedia").innerHTML=""; }
 function switchTab(tab){
   document.getElementById("tab-posts").classList.remove("active");
   document.getElementById("tab-reels").classList.remove("active");
@@ -202,4 +183,4 @@ function switchTab(tab){
 }
 </script>
 </body>
-                          </html>
+                                                 </html>
