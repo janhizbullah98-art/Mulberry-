@@ -12,16 +12,10 @@
 body{background:#f0f2f5;padding:0 0 90px}
 a{text-decoration:none;color:inherit}
 .wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh}
-/* Top Bar */
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e4e6eb;position:relative}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e4e6eb}
 .logo{font-size:26px;font-weight:700;color:#6a0dad}
 .logo span{color:#050505}
-.menu-btn{width:36px;height:36px;border:none;background:#f0f2f5;border-radius:50%;cursor:pointer;font-size:18px;line-height:1}
-.menu-box{display:none;position:absolute;top:52px;right:12px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.15);width:180px;z-index:99;overflow:hidden}
-.menu-box a,.menu-box button{display:block;width:100%;text-align:left;padding:12px 14px;font-size:15px;border:none;background:#fff;cursor:pointer;border-bottom:1px solid #f0f2f5}
-.menu-box a:last-child,.menu-box button:last-child{border-bottom:none}
-.menu-box button{color:#e41e3f;font-weight:600}
-/* Profile Info */
+.menu-btn{width:36px;height:36px;border:none;background:#f0f2f5;border-radius:50%;cursor:pointer;font-size:18px}
 .profile{padding:20px 16px 12px;text-align:center}
 .avatar{width:100px;height:100px;border-radius:50%;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#6a0dad;margin:0 auto 10px;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
@@ -32,16 +26,21 @@ a{text-decoration:none;color:inherit}
 .stats div{text-align:center}
 .stats b{display:block;font-size:18px}
 .stats span{font-size:13px;color:#65676b}
-.edit-btn{width:100%;background:#6a0dad;color:#fff;border:none;padding:11px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px}
-.share-btn{width:100%;background:#f0f2f5;color:#050505;border:none;padding:11px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
-/* Posts Grid */
-.tabs{display:flex;border-bottom:1px solid #e4e6eb}
-.tabs div{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:#65676b}
+.tabs{display:flex;border-bottom:1px solid #e4e6eb;margin-top:8px}
+.tabs div{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:#65676b;cursor:pointer}
 .tabs div.active{color:#6a0dad;border-bottom:2px solid #6a0dad}
+/* Empty State - Center me */
+.empty-box{padding:50px 20px;text-align:center;display:none}
+.empty-box.show{display:block}
+.empty-icon{font-size:50px;margin-bottom:12px}
+.empty-title{font-size:17px;font-weight:700;margin-bottom:6px}
+.empty-text{font-size:14px;color:#65676b;margin-bottom:18px}
+.create-now-btn{background:#6a0dad;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+/* Grid - Reel jitna button */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
-.grid div{aspect-ratio:1;background:#f0f2f5;display:flex;align-items:center;justify-content:center;color:#bcc0c4;font-size:28px}
-.empty{padding:30px 16px;text-align:center;color:#65676b;font-size:14px}
-/* Bottom Nav - Wese hi */
+.grid-item{aspect-ratio:3/4;background:#f0f2f5;display:flex;align-items:center;justify-content:center;color:#bcc0c4;font-size:28px;position:relative;overflow:hidden}
+.grid-item.create-new{background:#fff;border:2px dashed #6a0dad;color:#6a0dad;flex-direction:column;cursor:pointer;font-size:14px;font-weight:700;gap:6px}
+.grid-item.create-new span{font-size:32px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -51,50 +50,64 @@ a{text-decoration:none;color:inherit}
 <body>
 <div class="wrap">
 
-<!-- Top Bar - Logo Left, 3 Slash Menu Right -->
 <div class="topbar">
 <div class="logo">Mulberry<span>.</span></div>
-<button class="menu-btn" onclick="toggleMenu()">☰</button>
-<div class="menu-box" id="menuBox">
-<a href="#" onclick="editProfile();return false;">✏️ Edit Profile</a>
-<a href="#" onclick="shareProfile();return false;">🔗 Share Profile</a>
-<a href="index.html">🏠 Home</a>
-<button onclick="logout()">🚪 Log Out</button>
-</div>
+<button class="menu-btn" onclick="alert('Menu baad me add hoga')">☰</button>
 </div>
 
-<!-- Profile Info - Real Data -->
 <div class="profile">
 <div class="avatar" id="avatar">M</div>
 <div class="username" id="username">Loading...</div>
 <div class="useremail" id="useremail"></div>
 <div class="bio" id="bio">Welcome to Mulberry 💜</div>
-
 <div class="stats">
 <div><b id="postCount">0</b><span>Posts</span></div>
 <div><b id="followerCount">0</b><span>Followers</span></div>
 <div><b id="followingCount">0</b><span>Following</span></div>
 </div>
-
-<button class="edit-btn" onclick="editProfile()">Edit Profile</button>
-<button class="share-btn" onclick="shareProfile()">Share Profile</button>
 </div>
 
 <div class="tabs">
-<div class="active">Posts</div>
-<div>Reels</div>
-<div>Saved</div>
+<div class="active" id="tab-posts" onclick="switchTab('posts')">Posts</div>
+<div id="tab-reels" onclick="switchTab('reels')">Reels</div>
+<div id="tab-saved" onclick="switchTab('saved')">Saved</div>
 </div>
 
-<div class="grid">
-<div>📷</div><div>📷</div><div>📷</div>
-<div>📷</div><div>📷</div><div>📷</div>
+<!-- POSTS SECTION -->
+<div id="section-posts">
+<div class="empty-box show" id="empty-posts">
+<div class="empty-icon">📷</div>
+<div class="empty-title">No posts yet</div>
+<div class="empty-text">Share your first photo with the world</div>
+<button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
 </div>
-<div class="empty" id="emptyText">No posts yet. Go to Create and post your first Mulberry!</div>
+<div class="grid" id="grid-posts" style="display:none">
+<!-- Agar posts honge to yahan aayenge, pehla button Create New hoga -->
+</div>
+</div>
+
+<!-- REELS SECTION -->
+<div id="section-reels" style="display:none">
+<div class="empty-box show" id="empty-reels">
+<div class="empty-icon">🎬</div>
+<div class="empty-title">No reels yet</div>
+<div class="empty-text">Create your first reel</div>
+<button class="create-now-btn" onclick="window.location.href='create.html'">Create Now</button>
+</div>
+<div class="grid" id="grid-reels" style="display:none"></div>
+</div>
+
+<!-- SAVED SECTION -->
+<div id="section-saved" style="display:none">
+<div class="empty-box show">
+<div class="empty-icon">🔖</div>
+<div class="empty-title">Nothing saved</div>
+<div class="empty-text">Save posts and reels to see them here</div>
+</div>
+</div>
 
 </div>
 
-<!-- Bottom Nav - Wese hi -->
 <div class="bottom-nav">
 <a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
@@ -117,20 +130,11 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-function toggleMenu(){
-  var m = document.getElementById("menuBox");
-  m.style.display = (m.style.display === "block") ? "none" : "block";
-}
-// Bahar click karo to menu band ho jaye
-document.addEventListener("click", function(e){
-  if(!e.target.closest(".topbar")){
-    document.getElementById("menuBox").style.display = "none";
-  }
-});
+// YE LINE LOGOUT WALA MASLA HAL KAREGI - Persistence fix
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
 auth.onAuthStateChanged(async (user)=>{
   if(!user){ window.location.href="login.html"; return; }
-  // Firestore se Real Username lo
   var doc = await db.collection("users").doc(user.uid).get();
   var username = "Mulberry User";
   var bio = "Welcome to Mulberry 💜";
@@ -144,38 +148,38 @@ auth.onAuthStateChanged(async (user)=>{
   document.getElementById("useremail").innerText = user.email;
   document.getElementById("bio").innerText = bio;
   var avatar = document.getElementById("avatar");
-  if(user.photoURL){
-    avatar.innerHTML = '<img src="'+user.photoURL+'">';
-  } else {
-    avatar.innerText = username.charAt(0).toUpperCase();
-  }
-  localStorage.setItem("mulberry_username", username);
+  if(user.photoURL){ avatar.innerHTML = '<img src="'+user.photoURL+'">'; }
+  else { avatar.innerText = username.charAt(0).toUpperCase(); }
+
+  // Demo ke liye: agar posts honge to yahan dikhenge
+  // Abhi 0 hai, is liye "Create Now" dikhega
+  loadUserContent(user.uid);
 });
 
-function editProfile(){
-  var newBio = prompt("Apni Bio likho:", document.getElementById("bio").innerText);
-  if(newBio !== null){
-    var user = auth.currentUser;
-    if(user){
-      db.collection("users").doc(user.uid).set({bio: newBio}, {merge:true}).then(()=>{
-        document.getElementById("bio").innerText = newBio;
-        alert("Bio update ho gayi!");
-      });
-    }
-  }
-  document.getElementById("menuBox").style.display="none";
+function loadUserContent(uid){
+  // Abhi posts 0 hain, is liye empty dikhega
+  // Baad me jab post karoge, to yahan logic lagega:
+  // Pehla button "Create New" reel jitna hoga
+  
+  // EXAMPLE - Jab posts honge to aise dikhega:
+  // var posts = [...] agar length > 0 to:
+  // document.getElementById("empty-posts").classList.remove("show");
+  // var grid = document.getElementById("grid-posts");
+  // grid.style.display = "grid";
+  // grid.innerHTML = '<div class="grid-item create-new" onclick="window.location.href=\'create.html\'"><span>+</span>Create New</div>' + posts.map(...).join('')
 }
-function shareProfile(){
-  var name = document.getElementById("username").innerText;
-  alert("Share karo: " + name + " - Mulberry App");
-  document.getElementById("menuBox").style.display="none";
-}
-function logout(){
-  auth.signOut().then(()=>{
-    localStorage.removeItem("mulberry_username");
-    window.location.href="login.html";
-  });
+
+function switchTab(tab){
+  document.getElementById("tab-posts").classList.remove("active");
+  document.getElementById("tab-reels").classList.remove("active");
+  document.getElementById("tab-saved").classList.remove("active");
+  document.getElementById("section-posts").style.display="none";
+  document.getElementById("section-reels").style.display="none";
+  document.getElementById("section-saved").style.display="none";
+  
+  document.getElementById("tab-"+tab).classList.add("active");
+  document.getElementById("section-"+tab).style.display="block";
 }
 </script>
 </body>
-                                          </html>
+       </html>
