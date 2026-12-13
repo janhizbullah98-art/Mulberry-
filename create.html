@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create - Mulberry</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:#fff}
+.wrap{max-width:420px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #e4e6eb}
+.top-left{display:flex;align-items:center;gap:12px}
+.back{font-size:22px;cursor:pointer}
+.top b{font-size:18px}
+.post-top-btn{background:#6a0dad;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-weight:700;cursor:pointer}
+.post-top-btn:disabled{background:#ccc}
+.ava{width:42px;height:42px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.user-row{display:flex;gap:10px;align-items:center;margin-top:14px}
+.preview{margin-top:14px}
+.preview img,.preview video{width:100%;border-radius:12px;max-height:380px;object-fit:cover;display:block}
+.select-box{display:flex;gap:10px;margin-top:14px}
+.select-box label{flex:1;text-align:center;background:#f0f2f5;padding:14px;border-radius:12px;cursor:pointer;font-weight:600;font-size:14px}
+.field{margin-top:14px}
+.field label{font-size:13px;font-weight:600;color:#050505;display:block;margin-bottom:6px}
+.field textarea,.field input{width:100%;border:1px solid #e4e6eb;border-radius:10px;padding:12px;font-size:15px;outline:none}
+.field textarea{min-height:90px;resize:none}
+.field textarea:focus,.field input:focus{border-color:#6a0dad}
+.hash-preview{margin-top:8px;font-size:14px;color:#6a0dad}
+.hash-preview span{margin-right:6px}
+.note{font-size:12px;color:#65676b;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div class="top-left"><span class="back" onclick="history.back()">←</span><b>New Post</b></div>
+<button class="post-top-btn" id="postBtnTop" onclick="doPost()">Post</button>
+</div>
+
+<div class="user-row"><div class="ava" id="ava">M</div><b id="uname">Loading...</b></div>
+
+<!-- 1. SELECT PHOTO / VIDEO -->
+<div class="select-box">
+<label>Photo <input type="file" id="photoInput" accept="image/*" hidden></label>
+<label>Video <input type="file" id="videoInput" accept="video/*" hidden></label>
+</div>
+
+<!-- 2. PREVIEW -->
+<div class="preview" id="preview"></div>
+
+<!-- 3. DESCRIPTION -->
+<div class="field">
+<label>Description</label>
+<textarea id="caption" placeholder="Write a description..."></textarea>
+</div>
+
+<!-- 4. HASHTAGS -->
+<div class="field">
+<label>Hashtags</label>
+<input type="text" id="hashtags" placeholder="#mulberry #viral #trending" oninput="showHashtags()">
+<div class="hash-preview" id="hashPreview"></div>
+</div>
+
+<p class="note">Photo goes to Profile Posts + Home | Video goes to Profile Reels + Reels + Home</p>
+</div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(); const db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+let fileData = ""; let fileType = ""; let currentUser = null;
+
+auth.onAuthStateChanged(async (u)=>{
+  if(!u){ window.location.href="login.html"; return; }
+  currentUser = u;
+  let name = localStorage.getItem("mulberry_username") || u.displayName || "User";
+  document.getElementById("uname").innerText = "@"+name;
+  document.getElementById("ava").innerText = name.charAt(0).toUpperCase();
+});
+
+function readFile(file, type){
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    fileData = e.target.result; fileType = type;
+    if(type==="photo") document.getElementById("preview").innerHTML = '<img src="'+fileData+'">';
+    else document.getElementById("preview").innerHTML = '<video src="'+fileData+'" controls></video>';
+  };
+  reader.readAsDataURL(file);
+}
+document.getElementById("photoInput").addEventListener("change", e=>{ if(e.target.files[0]) readFile(e.target.files[0],"photo"); });
+document.getElementById("videoInput").addEventListener("change", e=>{ if(e.target.files[0]) readFile(e.target.files[0],"video"); });
+
+function showHashtags(){
+  let val = document.getElementById("hashtags").value;
+  let tags = val.split(" ").filter(t=>t.trim()!=="");
+  let html = "";
+  tags.forEach(t=>{
+    let tag = t.startsWith("#") ? t : "#"+t;
+    html += "<span>"+tag+"</span>";
+  });
+  document.getElementById("hashPreview").innerHTML = html;
+}
+
+async function doPost(){
+  const desc = document.getElementById("caption").value.trim();
+  const hash = document.getElementById("hashtags").value.trim();
+  if(!fileData){ alert("Please select a Photo or Video first!"); return; }
+  if(!desc){ alert("Please write a Description!"); return; }
+  const btn = document.getElementById("postBtnTop"); btn.disabled = true; btn.innerText = "Posting...";
+  let name = localStorage.getItem("mulberry_username") || currentUser.displayName || "User";
+  // Description + Hashtags ko mila ke ek caption banao
+  let fullCaption = desc;
+  if(hash) fullCaption += "\n" + hash;
+  await db.collection("posts").add({
+    uid: currentUser.uid,
+    username: name,
+    caption: fullCaption,
+    description: desc,
+    hashtags: hash,
+    media: fileData,
+    type: fileType || "photo",
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    likes: 0
+  });
+  alert("Posted Successfully! Now Public.");
+  window.location.href = "profile.html";
+}
+</script>
+</body>
+  </html>
