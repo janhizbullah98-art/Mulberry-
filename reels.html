@@ -18,7 +18,7 @@ html,body{height:100%;overflow:hidden;background:#000}
 .reel{position:relative;height:calc(100dvh - 60px);width:100%;overflow:hidden;background:#111;scroll-snap-align:start;scroll-snap-stop:always}
 .reel video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .reel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.35) 100%);pointer-events:none}
-.reel-info{position:absolute;bottom:18px;left:14px;right:78px;color:#fff;z-index:10}
+.reel-info{position:absolute;bottom:38px;left:14px;right:78px;color:#fff;z-index:10}
 .user-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0;border:2px solid #fff}
 .user-name{font-weight:700;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
@@ -26,7 +26,7 @@ html,body{height:100%;overflow:hidden;background:#000}
 .music{font-size:12px;color:rgba(255,255,255,0.9);margin-top:8px}
 .follow-btn{background:#fff;color:#000;border:none;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
 .follow-btn.following{background:#6a0dad;color:#fff}
-.actions{position:absolute;right:12px;bottom:24px;display:flex;flex-direction:column;gap:16px;z-index:10;align-items:center}
+.actions{position:absolute;right:12px;bottom:44px;display:flex;flex-direction:column;gap:16px;z-index:10;align-items:center}
 .act{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:none;color:#fff}
 .act-circle{width:50px;height:50px;background:rgba(255,255,255,0.18);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .act svg{width:26px;height:26px;fill:#fff}
@@ -35,7 +35,6 @@ html,body{height:100%;overflow:hidden;background:#000}
 .act.active.save .act-circle{background:#6a0dad}
 .act span{font-size:12px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
 .act .mini-ava{width:50px;height:50px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff}
-.progress{position:absolute;bottom:0;left:0;height:3px;background:#6a0dad;width:0%;z-index:11}
 .sound-btn{position:absolute;top:62px;right:14px;background:rgba(0,0,0,0.5);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:11}
 .sound-btn svg{width:20px;height:20px;fill:#fff}
 .sound-btn.on{background:#6a0dad}
@@ -44,6 +43,14 @@ html,body{height:100%;overflow:hidden;background:#000}
 .play-indicator .tri{width:0;height:0;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:4px}
 .play-indicator .pause-bars{display:flex;gap:6px}
 .play-indicator .pause-bars i{display:block;width:7px;height:26px;background:#fff;border-radius:2px}
+/* SEEK BAR - DRAG KARNE WALI LINE */
+.seek-wrap{position:absolute;bottom:0;left:0;right:0;z-index:12;padding:10px 12px 8px;background:linear-gradient(to top, rgba(0,0,0,0.6), transparent)}
+.seek-time{color:#fff;font-size:11px;font-weight:600;text-align:center;margin-bottom:4px;opacity:0;transition:0.2s;pointer-events:none}
+.seek-wrap.dragging .seek-time, .seek-wrap:hover .seek-time{opacity:1}
+.seek-track{position:relative;height:18px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.seek-track .bg{position:absolute;left:0;right:0;height:4px;background:rgba(255,255,255,0.35);border-radius:10px}
+.seek-track .fill{position:absolute;left:0;height:4px;background:#fff;border-radius:10px;pointer-events:none}
+.seek-track .dot{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;transform:translateX(-50%);box-shadow:0 1px 6px rgba(0,0,0,0.5);pointer-events:none}
 .bottom-nav{position:absolute;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;padding:8px 0;z-index:30;height:60px}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#888;gap:2px}
 .bottom-nav a.active{color:#fff}
@@ -79,12 +86,8 @@ window.alert = function(msg){ showToast(msg); };
 var TOTAL = 10000;
 var baseNames = ["Ayesha Khan","Ali Raza","Sara Malik","Usman Ali","Mahnoor","Bilal Ahmed","Fatima Jaan","Hassan King","Zara Queen","Ahmad Viral","Umer Khan","Hira Malik","Danish Ali","Noor Fatima","Arham Khan","Eman Ali","Kashif Khan","Laiba Noor","Saad Ahmed","Amna Khan"];
 var baseColors = ["#e11d48","#2563eb","#db2777","#059669","#7c3aed","#ea580c","#0891b2","#4d7c0f","#be185d","#1d4ed8"];
+// SOUND WALE VIDEOS - SAB ME AUDIO HAI
 var baseVideos = [
-  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-  "https://cdn.pixabay.com/video/2020/05/25/40130-424930032_large.mp4",
-  "https://cdn.pixabay.com/video/2020/05/11/38064-418406931_large.mp4",
-  "https://cdn.pixabay.com/video/2019/10/09/27438-366334810_large.mp4",
-  "https://cdn.pixabay.com/video/2020/06/28/43409-434264511_large.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
@@ -95,11 +98,16 @@ var baseVideos = [
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-  "https://cdn.pixabay.com/video/2024/05/30/214639_large.mp4",
-  "https://cdn.pixabay.com/video/2024/06/13/216643_large.mp4",
-  "https://cdn.pixabay.com/video/2023/10/22/186115-877653429_large.mp4",
-  "https://cdn.pixabay.com/video/2024/04/04/207038_large.mp4",
-  "https://cdn.pixabay.com/video/2023/09/24/181537-867762467_large.mp4"
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4",
+  "https://www.w3schools.com/html/mov_bbb.mp4",
+  "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_1MB.mp4",
+  "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
 ];
 var posters = [
   "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400",
@@ -136,6 +144,12 @@ var liked = {};
 var followed = {};
 var savedList = JSON.parse(localStorage.getItem("mulberry_saved") || "[]");
 var soundOn = localStorage.getItem("mulberry_sound") === "on";
+function formatTime(s){
+  if(!isFinite(s) || isNaN(s)) return "0:00";
+  var m = Math.floor(s / 60);
+  var sec = Math.floor(s % 60);
+  return m + ":" + (sec < 10 ? "0" + sec : sec);
+}
 function heartSVG(){ return '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; }
 function commentSVG(){ return '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>'; }
 function shareSVG(){ return '<svg viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11z"/></svg>'; }
@@ -155,23 +169,72 @@ function createReel(i){
   div.className = "reel";
   div.id = "reel" + i;
   div.innerHTML = '<video src="'+videoUrl+'" poster="'+poster+'" loop playsinline preload="auto" muted></video>'
-    + '<div class="play-indicator" id="playInd'+i+'"><div class="tri"></div></div>'
-    + '<button class="sound-btn '+(soundOn ? 'on' : '')+'" id="sound'+i+'" onclick="toggleSound(event, '+i+')">'+(soundOn ? soundOnSVG() : soundOffSVG())+'</button>'
-    + '<div class="progress" id="prog'+i+'"></div>'
-    + '<div class="reel-info">'
-    + '<div class="user-row"><div class="ava" style="background:'+u.color+'">'+u.name.charAt(0)+'</div><div><div class="user-name">@'+u.name+'</div></div><button class="follow-btn" id="follow'+i+'" onclick="toggleFollow('+i+',\''+u.name+'\')">Follow</button></div>'
-    + '<div class="caption">'+cap+'</div>'
-    + '<div class="music">Original Audio - '+u.name+'</div>'
-    + '</div>'
-    + '<div class="actions">'
-    + '<button class="act like" id="like'+i+'" onclick="toggleLike('+i+')"><span class="act-circle">'+heartSVG()+'</span><span id="likeCount'+i+'">'+likeCount+'</span></button>'
-    + '<button class="act" onclick="showToast(\'Comments coming soon\')"><span class="act-circle">'+commentSVG()+'</span><span>'+commentCount+'</span></button>'
-    + '<button class="act" onclick="showToast(\'Link Copied!\')"><span class="act-circle">'+shareSVG()+'</span><span>'+shareCount+'</span></button>'
-    + '<button class="act save '+(isSaved ? 'active' : '')+'" id="save'+i+'" onclick="toggleSave('+i+')"><span class="act-circle">'+saveSVG()+'</span><span>Save</span></button>'
-    + '<button class="act"><span class="mini-ava" style="background:'+u.color+'">'+u.name.charAt(0)+'</span></button>'
-    + '</div>';
-  div.querySelector("video").addEventListener("click", function(){ togglePlay(i); });
+        + '<div class="play-indicator" id="playInd'+i+'"><div class="tri"></div></div>'
+        + '<button class="sound-btn '+(soundOn ? 'on' : '')+'" id="sound'+i+'" onclick="toggleSound(event, '+i+')">'+(soundOn ? soundOnSVG() : soundOffSVG())+'</button>'
+        + '<div class="reel-info">'
+        + '<div class="user-row"><div class="ava" style="background:'+u.color+'">'+u.name.charAt(0)+'</div><div><div class="user-name">@'+u.name+'</div></div><button class="follow-btn" id="follow'+i+'" onclick="toggleFollow('+i+',\''+u.name+'\')">Follow</button></div>'
+        + '<div class="caption">'+cap+'</div>'
+        + '<div class="music">Original Audio - '+u.name+'</div>'
+        + '</div>'
+        + '<div class="actions">'
+        + '<button class="act like" id="like'+i+'" onclick="toggleLike('+i+')"><span class="act-circle">'+heartSVG()+'</span><span id="likeCount'+i+'">'+likeCount+'</span></button>'
+        + '<button class="act" onclick="showToast(\'Comments coming soon\')"><span class="act-circle">'+commentSVG()+'</span><span>'+commentCount+'</span></button>'
+        + '<button class="act" onclick="showToast(\'Link Copied!\')"><span class="act-circle">'+shareSVG()+'</span><span>'+shareCount+'</span></button>'
+        + '<button class="act save '+(isSaved ? 'active' : '')+'" id="save'+i+'" onclick="toggleSave('+i+')"><span class="act-circle">'+saveSVG()+'</span><span>Save</span></button>'
+        + '<button class="act"><span class="mini-ava" style="background:'+u.color+'">'+u.name.charAt(0)+'</span></button>'
+        + '</div>'
+        + '<div class="seek-wrap" id="seekWrap'+i+'">'
+        + '<div class="seek-time" id="seekTime'+i+'">0:00 / 0:00</div>'
+        + '<div class="seek-track" id="seekTrack'+i+'"><div class="bg"></div><div class="fill" id="seekFill'+i+'"></div><div class="dot" id="seekDot'+i+'"></div></div>'
+        + '</div>';
+  var video = div.querySelector("video");
+  video.addEventListener("click", function(){ togglePlay(i); });
+  video.addEventListener("timeupdate", function(){ updateSeek(i); });
+  video.addEventListener("loadedmetadata", function(){ updateSeek(i); });
+  setupSeek(i, div);
   return div;
+}
+function setupSeek(i, div){
+  var track = div.querySelector("#seekTrack"+i);
+  var wrap = div.querySelector("#seekWrap"+i);
+  var dragging = false;
+  function seekFromEvent(e){
+    var video = document.querySelector("#reel"+i+" video");
+    if(!video || !video.duration) return;
+    var rect = track.getBoundingClientRect();
+    var x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    var pct = Math.max(0, Math.min(1, x / rect.width));
+    video.currentTime = pct * video.duration;
+    updateSeek(i, pct);
+  }
+  track.addEventListener("pointerdown", function(e){
+    dragging = true;
+    wrap.classList.add("dragging");
+    track.setPointerCapture(e.pointerId);
+    seekFromEvent(e);
+  });
+  track.addEventListener("pointermove", function(e){
+    if(dragging) seekFromEvent(e);
+  });
+  track.addEventListener("pointerup", function(){
+    dragging = false;
+    wrap.classList.remove("dragging");
+  });
+  track.addEventListener("pointercancel", function(){
+    dragging = false;
+    wrap.classList.remove("dragging");
+  });
+}
+function updateSeek(i, forcedPct){
+  var video = document.querySelector("#reel"+i+" video");
+  var fill = document.getElementById("seekFill"+i);
+  var dot = document.getElementById("seekDot"+i);
+  var timeEl = document.getElementById("seekTime"+i);
+  if(!video || !fill || !dot) return;
+  var pct = forcedPct !== undefined ? forcedPct : (video.duration ? video.currentTime / video.duration : 0);
+  fill.style.width = (pct * 100) + "%";
+  dot.style.left = (pct * 100) + "%";
+  if(timeEl) timeEl.innerText = formatTime(video.currentTime) + " / " + formatTime(video.duration);
 }
 function loadMore(){
   if(loaded >= TOTAL) return;
@@ -243,29 +306,4 @@ function togglePlay(i){
 function toggleSound(e, i){
   if(e) e.stopPropagation();
   soundOn = !soundOn;
-  localStorage.setItem("mulberry_sound", soundOn ? "on" : "off");
-  document.querySelectorAll(".reel video").forEach(function(v){
-    var idx = parseInt(v.closest(".reel").id.replace("reel",""));
-    if(idx === i){ v.muted = !soundOn; if(soundOn) v.play().catch(function(){}); }
-  });
-  document.querySelectorAll(".sound-btn").forEach(function(b){ b.classList.toggle("on", soundOn); b.innerHTML = soundOn ? soundOnSVG() : soundOffSVG(); });
-  showToast(soundOn ? "Sound On" : "Sound Off");
-}
-loadMore();
-loadMore();
-setInterval(function(){
-  document.querySelectorAll(".reel video").forEach(function(v){
-    var idx = v.closest(".reel").id.replace("reel","");
-    if(v.duration){
-      var p = document.getElementById("prog"+idx);
-      if(p) p.style.width = (v.currentTime / v.duration * 100) + "%";
-    }
-  });
-}, 300);
-document.addEventListener("touchstart", function(){
-  var current = document.querySelector(".reel video");
-  if(current) current.play().catch(function(){});
-}, { once: true });
-</script>
-</body>
-  </html>
+  localStorage.setItem("mulberry_sound", soundOn ? "on"
