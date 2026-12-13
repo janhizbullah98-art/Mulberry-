@@ -24,7 +24,7 @@ body{background:#fff}
 .select-box{display:flex;gap:10px;margin-top:14px}
 .select-box label{flex:1;text-align:center;background:#f0f2f5;padding:14px;border-radius:12px;cursor:pointer;font-weight:600;font-size:14px}
 .field{margin-top:14px}
-.field label{font-size:13px;font-weight:600;color:#050505;display:block;margin-bottom:6px}
+.field label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
 .field textarea,.field input{width:100%;border:1px solid #e4e6eb;border-radius:10px;padding:12px;font-size:15px;outline:none}
 .field textarea{min-height:90px;resize:none}
 .field textarea:focus,.field input:focus{border-color:#6a0dad}
@@ -64,11 +64,8 @@ const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", auth
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(); const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-
-// ===== CLOUDINARY - SIRF VIDEO KE LIYE =====
 const CLOUD_NAME = "ww25gqspm";
 const UPLOAD_PRESET = "mulberry";
-
 let selectedFile = null; let fileType = ""; let currentUser = null;
 auth.onAuthStateChanged(async (u)=>{
   if(!u){ window.location.href="login.html"; return; }
@@ -92,12 +89,21 @@ function showHashtags(){
   tags.forEach(t=>{ let tag = t.startsWith("#") ? t : "#"+t; html += "<span>"+tag+"</span>"; });
   document.getElementById("hashPreview").innerHTML = html;
 }
-function fileToBase64(file){
-  return new Promise((resolve, reject)=>{
-    const reader = new FileReader();
-    reader.onload = ()=> resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+// PHOTO KO CHOTA KARNE WALA FUNCTION
+function compressImage(file){
+  return new Promise((resolve)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const canvas = document.createElement("canvas");
+      let w = img.width, h = img.height;
+      let max = 800;
+      if(w > max){ h = h * max / w; w = max; }
+      if(h > max){ w = w * max / h; h = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img,0,0,w,h);
+      resolve(canvas.toDataURL("image/jpeg", 0.7));
+    };
+    img.src = URL.createObjectURL(file);
   });
 }
 async function doPost(){
@@ -111,12 +117,10 @@ async function doPost(){
   try{
     let name = localStorage.getItem("mulberry_username") || currentUser.displayName || "User";
     let mediaUrl = "";
-    // ===== PHOTO -> FIREBASE (Base) =====
     if(fileType === "photo"){
-      mediaUrl = await fileToBase64(selectedFile);
-    }
-    // ===== VIDEO -> CLOUDINARY (Yahan) =====
-    else {
+      mediaUrl = await compressImage(selectedFile);
+      console.log("Photo size:", mediaUrl.length);
+    } else {
       const formData = new FormData();
       formData.append("file", selectedFile);
       formData.append("upload_preset", UPLOAD_PRESET);
@@ -136,11 +140,11 @@ async function doPost(){
       hashtags: hash,
       media: mediaUrl,
       type: fileType || "photo",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: Date.now(),
       likes: 0
     });
     document.getElementById("progressBar").style.width = "100%";
-    alert("Posted Successfully! Now Public.");
+    alert("Posted Successfully!");
     window.location.href = "profile.html";
   }catch(e){
     alert("Error: " + e.message);
@@ -149,4 +153,4 @@ async function doPost(){
 }
 </script>
 </body>
-  </html>
+</html>
