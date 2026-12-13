@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reels - Mulberry</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:#f0f2f5;padding-bottom:70px}
+.wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid #e4e6eb;position:sticky;top:0;z-index:20}
+.logo{font-size:26px;font-weight:700;color:#6a0dad}
+.logo span{color:#050505}
+.top-icons{display:flex;gap:12px}
+.top-icons button{width:36px;height:36px;border:none;background:#f0f2f5;border-radius:50%;font-size:18px;cursor:pointer}
+.reel-card{background:#fff;margin-bottom:8px;border-bottom:1px solid #e4e6eb}
+.reel-head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.ava{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0}
+.head-text{flex:1}
+.head-text b{font-size:15px;display:block}
+.head-text span{font-size:12px;color:#65676b}
+.follow-btn{background:#6a0dad;color:#fff;border:none;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
+.follow-btn.following{background:#f0f2f5;color:#050505}
+.more-btn{border:none;background:none;font-size:20px;cursor:pointer;color:#65676b}
+.reel-video{width:100%;background:#000;position:relative}
+.reel-video video{width:100%;max-height:520px;object-fit:cover;display:block}
+.mute-btn{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,0.6);color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+.reel-actions{display:flex;align-items:center;gap:6px;padding:10px 14px}
+.act-btn{display:flex;align-items:center;gap:6px;background:#f0f2f5;border:none;padding:8px 14px;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;color:#050505}
+.act-btn.active{background:#6a0dad;color:#fff}
+.act-btn.active span{color:#fff}
+.caption{padding:0 14px 6px;font-size:14px;line-height:1.4;color:#050505}
+.caption b{color:#6a0dad}
+.comments-link{padding:0 14px 12px;font-size:13px;color:#65676b;cursor:pointer}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:30}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
+.bottom-nav a.active{color:#6a0dad}
+.bottom-nav svg{width:24px;height:24px;fill:currentColor}
+.mul-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#6a0dad;color:#fff;padding:12px 22px;border-radius:25px;font-size:14px;font-weight:600;z-index:1000;display:none}
+.loading{text-align:center;color:#65676b;padding:16px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+<div class="logo">Mulberry<span>.</span></div>
+<div class="top-icons">
+<button onclick="showToast('Search coming soon')">🔍</button>
+<button onclick="showToast('Messages coming soon')">💬</button>
+</div>
+</div>
+<div id="reelsContainer"></div>
+<div class="loading" id="loading">Loading more reels...</div>
+</div>
+<div class="mul-toast" id="mulToast">Done</div>
+<div class="bottom-nav">
+<a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="reels.html" class="active"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
+<a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
+<a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
+<a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
+</div>
+<script>
+function showToast(msg){
+  var t = document.getElementById("mulToast");
+  t.innerText = msg;
+  t.style.display = "block";
+  setTimeout(function(){ t.style.display = "none"; }, 2200);
+}
+window.alert = function(msg){ showToast(msg); };
+
+var baseNames = ["Ayesha Khan","Ali Raza","Sara Malik","Usman Ali","Mahnoor","Bilal Ahmed","Fatima Jaan","Hassan King","Zara Queen","Ahmad Viral","Umer Khan","Hira Malik","Danish Ali","Noor Fatima","Arham Khan"];
+var baseColors = ["#e11d48","#2563eb","#db2777","#059669","#7c3aed","#ea580c","#0891b2","#4d7c0f","#be185d","#1d4ed8"];
+var baseVideos = [
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+];
+var captions = [
+  "Morning vibes in Lahore! 💜 #mulberry #viral",
+  "Best day ever! 🔥 #trending",
+  "New video! 💃 #viral",
+  "Lahore food street! 🍔 #food",
+  "Funny moments 😂 #funny #comedy",
+  "Bike ride! 🏍️ #bike #adventure",
+  "Cute moments! 🐱 #cute",
+  "Travel diaries! ✈️ #travel",
+  "Car lovers! 🚗 #car #viral",
+  "New song! 🎵 #music"
+];
+var times = ["2h","5h","1d","3h","8h","12h","1d","2d","4h","6h"];
+
+var container = document.getElementById("reelsContainer");
+var loaded = 0;
+var liked = {};
+var followed = {};
+
+function createReel(i){
+  var u = { name: baseNames[i % baseNames.length], color: baseColors[i % baseColors.length] };
+  var videoUrl = baseVideos[i % baseVideos.length];
+  var cap = captions[i % captions.length];
+  var time = times[i % times.length];
+  var likeCount = 120 + ((i * 37) % 800);
+  var div = document.createElement("div");
+  div.className = "reel-card";
+  div.id = "reel" + i;
+  div.innerHTML = '<div class="reel-head">'
+    + '<div class="ava" style="background:'+u.color+'">'+u.name.charAt(0)+'</div>'
+    + '<div class="head-text"><b>'+u.name+'</b><span>'+time+' • Lahore, Pakistan</span></div>'
+    + '<button class="follow-btn" id="follow'+i+'" onclick="toggleFollow('+i+',\''+u.name+'\')">Follow</button>'
+    + '<button class="more-btn" onclick="showToast(\'More options\')">⋯</button>'
+    + '</div>'
+    + '<div class="reel-video"><video src="'+videoUrl+'" loop playsinline muted preload="metadata" onclick="togglePlay('+i+')"></video><button class="mute-btn" id="mute'+i+'" onclick="toggleMute('+i+')">🔇</button></div>'
+    + '<div class="reel-actions">'
+    + '<button class="act-btn" id="like'+i+'" onclick="toggleLike('+i+')">❤️ <span id="likeCount'+i+'">'+likeCount+'</span></button>'
+    + '<button class="act-btn" onclick="showToast(\'Comments coming soon\')">💬 Comment</button>'
+    + '<button class="act-btn" onclick="showToast(\'Link Copied!\')">↗️ Share</button>'
+    + '</div>'
+    + '<div class="caption">'+cap+'</div>'
+    + '<div class="comments-link" onclick="showToast(\'Comments coming soon\')">View all comments</div>';
+  return div;
+}
+
+function loadMore(){
+  for(var k=0;k<5;k++){
+    container.appendChild(createReel(loaded));
+    loaded++;
+  }
+  observeReels();
+  document.getElementById("loading").innerText = "Scroll for more reels...";
+}
+
+var observer;
+function observeReels(){
+  if(!observer){
+    observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        var v = e.target.querySelector("video");
+        var idx = parseInt(e.target.id.replace("reel",""));
+        if(e.isIntersecting){ v.play().catch(function(){}); if(idx >= loaded - 2) loadMore(); }
+        else { v.pause(); }
+      });
+    }, { threshold: 0.4 });
+  }
+  document.querySelectorAll(".reel-card").forEach(function(r){
+    if(!r.dataset.observed){ r.dataset.observed="1"; observer.observe(r); }
+  });
+}
+
+function toggleLike(i){
+  var el = document.getElementById("like"+i);
+  var countEl = document.getElementById("likeCount"+i);
+  var count = parseInt(countEl.innerText);
+  if(liked[i]){ liked[i]=false; el.classList.remove("active"); countEl.innerText = count - 1; }
+  else { liked[i]=true; el.classList.add("active"); countEl.innerText = count + 1; showToast("Liked!"); }
+}
+function toggleFollow(i, name){
+  var btn = document.getElementById("follow"+i);
+  if(followed[i]){ followed[i]=false; btn.innerText="Follow"; btn.classList.remove("following"); }
+  else { followed[i]=true; btn.innerText="Following"; btn.classList.add("following"); showToast("Following " + name); }
+}
+function togglePlay(i){
+  var v = document.querySelector("#reel"+i+" video");
+  if(v.paused) v.play(); else v.pause();
+}
+function toggleMute(i){
+  var v = document.querySelector("#reel"+i+" video");
+  var b = document.getElementById("mute"+i);
+  v.muted = !v.muted;
+  b.innerText = v.muted ? "🔇" : "🔊";
+}
+
+loadMore();
+loadMore();
+</script>
+</body>
+  </html>
