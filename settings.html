@@ -14,6 +14,10 @@ body{font-family:Arial;margin:0;background:#fff}
 .toggle.on{background:#0095f6}
 .toggle:after{content:'';width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:0.2s}
 .toggle.on:after{left:23px}
+body.dark-mode{background:#000 !important;color:#fff !important}
+body.dark-mode .header{border-color:#222}
+body.dark-mode .header a{color:#fff}
+body.dark-mode .menu button{background:#111;border-color:#222;color:#fff}
 </style>
 </head>
 <body>
@@ -35,12 +39,28 @@ body{font-family:Arial;margin:0;background:#fff}
 function toggle(btn,id){
   var t = document.getElementById(id);
   t.classList.toggle('on');
+  var isOn = t.classList.contains('on');
+  localStorage.setItem('setting_'+id, isOn ? 'on' : 'off');
   if(id==='dark'){
-    document.body.style.background = t.classList.contains('on') ? '#000' : '#fff';
-    document.body.style.color = t.classList.contains('on') ? '#fff' : '#000';
+    if(isOn){
+      document.body.classList.add('dark-mode');
+      localStorage.setItem('darkMode','on');
+    } else {
+      document.body.classList.remove('dark-mode');
+      localStorage.setItem('darkMode','off');
+    }
   }
-  localStorage.setItem('setting_'+id, t.classList.contains('on') ? 'on' : 'off');
+}
+
+window.onload = function(){
+  if(localStorage.getItem('darkMode') === 'on'){
+    document.body.classList.add('dark-mode');
+    document.getElementById('dark').classList.add('on');
+  }
+  if(localStorage.getItem('setting_notif') === 'on'){
+    document.getElementById('notif').classList.add('on');
+  }
 }
 </script>
 </body>
-                                                    </html>
+</html>
