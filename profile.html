@@ -238,6 +238,74 @@ function shareProfile(){
   }
   closeMenu();
 }
+  function openEditProfile(){
+  closeMenu();
+  document.getElementById("editPage").style.display = "block";
+  checkNameStatus();
+}
+function backToMenu(){
+  document.getElementById("editPage").style.display = "none";
+  openMenu();
+}
+function changePhoto(){
+  document.getElementById("photoInput").click();
+}
+function previewPhoto(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    document.getElementById("avatar").innerHTML = '<img src="'+ev.target.result+'">';
+    localStorage.setItem("mulberry_photo", ev.target.result);
+    showToast("Profile Photo Updated");
+  };
+  reader.readAsDataURL(file);
+}
+function openNameEdit(){
+  var box = document.getElementById("nameEditBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+}
+function checkNameStatus(){
+  var last = localStorage.getItem("mulberry_name_changed");
+  if(!last){ document.getElementById("nameStatus").innerText = "Change Once In 30 Days"; return; }
+  var days = Math.floor((Date.now() - parseInt(last)) / (1000*60*60*24));
+  if(days >= 30){ document.getElementById("nameStatus").innerText = "You Can Change Now"; }
+  else { document.getElementById("nameStatus").innerText = "Next Change In " + (30 - days) + " Days"; document.getElementById("nameMsg").innerText = "You can change name again after " + (30 - days) + " days"; }
+}
+function saveName(){
+  var last = localStorage.getItem("mulberry_name_changed");
+  if(last){
+    var days = Math.floor((Date.now() - parseInt(last)) / (1000*60*60*24));
+    if(days < 30){ showToast("Wait " + (30 - days) + " More Days"); return; }
+  }
+  var val = document.getElementById("newNameInput").value.trim();
+  if(val.length < 3){ showToast("Minimum 3 Letters"); return; }
+  document.getElementById("username").innerText = "@" + val;
+  localStorage.setItem("mulberry_username", val);
+  localStorage.setItem("mulberry_name_changed", Date.now().toString());
+  document.getElementById("nameEditBox").style.display = "none";
+  checkNameStatus();
+  showToast("Name Updated");
+}
+function openBioEdit(){
+  var box = document.getElementById("bioEditBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+  document.getElementById("newBioInput").value = document.getElementById("bio").innerText;
+}
+function saveBio(){
+  var val = document.getElementById("newBioInput").value.trim();
+  document.getElementById("bio").innerText = val || "Welcome to Mulberry";
+  localStorage.setItem("mulberry_bio", val);
+  document.getElementById("bioEditBox").style.display = "none";
+  showToast("Bio Updated");
+}
+function toggleVisibility(){
+  var on = document.getElementById("visibilityToggle").checked;
+  document.getElementById("visibilityText").innerText = on ? "Public - Everyone Can See" : "Private - Only Followers Can See";
+  document.getElementById("toggleBg").style.background = on ? "#6a0dad" : "#ccc";
+  document.getElementById("toggleDot").style.left = on ? "26px" : "3px";
+  localStorage.setItem("mulberry_visibility", on ? "public" : "private");
+}
 </script>
   <!-- EDIT PROFILE - FULL PAGE -->
 <div id="editPage" style="display:none;position:fixed;inset:0;background:#fff;z-index:80;overflow-y:auto">
