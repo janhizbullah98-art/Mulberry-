@@ -239,5 +239,70 @@ function shareProfile(){
   closeMenu();
 }
 </script>
+  <!-- EDIT PROFILE - FULL PAGE -->
+<div id="editPage" style="display:none;position:fixed;inset:0;background:#fff;z-index:80;overflow-y:auto">
+
+  <!-- TOP BAR WITH BACK BUTTON -->
+  <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff">
+    <button onclick="backToMenu()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#111"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <b style="font-size:17px">Edit Profile</b>
+  </div>
+
+  <div style="max-width:420px;margin:0 auto;padding:20px 16px">
+
+    <!-- 1. PROFILE PICTURE -->
+    <button onclick="changePhoto()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;background:none;border:none;text-align:left;cursor:pointer;border-bottom:1px solid #eee">
+      <span style="width:44px;height:44px;background:#f2f2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </span>
+      <span style="flex:1"><b style="font-size:15px;display:block;color:#111">Profile Picture</b><span style="font-size:12px;color:#888">Change Your Photo</span></span>
+      <span style="color:#999;font-size:18px">></span>
+    </button>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(event)">
+
+    <!-- 2. EDIT NAME - 30 DAYS RULE -->
+    <button onclick="openNameEdit()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;background:none;border:none;text-align:left;cursor:pointer;border-bottom:1px solid #eee">
+      <span style="width:44px;height:44px;background:#ece9ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#6a0dad"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+      </span>
+      <span style="flex:1"><b style="font-size:15px;display:block;color:#111">Edit Name</b><span id="nameStatus" style="font-size:12px;color:#888">Change Once In 30 Days</span></span>
+      <span style="color:#999;font-size:18px">></span>
+    </button>
+    <div id="nameEditBox" style="display:none;padding:12px;background:#f8f8f8;border-radius:12px;margin:10px 0">
+      <input id="newNameInput" type="text" placeholder="Enter New Name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none">
+      <button onclick="saveName()" style="width:100%;margin-top:10px;background:#6a0dad;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Save Name</button>
+      <p id="nameMsg" style="font-size:12px;color:#e11d48;margin-top:8px"></p>
+    </div>
+
+    <!-- 3. BIO -->
+    <button onclick="openBioEdit()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;background:none;border:none;text-align:left;cursor:pointer;border-bottom:1px solid #eee">
+      <span style="width:44px;height:44px;background:#e8f4ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+      </span>
+      <span style="flex:1"><b style="font-size:15px;display:block;color:#111">Bio</b><span style="font-size:12px;color:#888">Write About Yourself</span></span>
+      <span style="color:#999;font-size:18px">></span>
+    </button>
+    <div id="bioEditBox" style="display:none;padding:12px;background:#f8f8f8;border-radius:12px;margin:10px 0">
+      <textarea id="newBioInput" rows="3" placeholder="Write Your Bio..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;resize:none"></textarea>
+      <button onclick="saveBio()" style="width:100%;margin-top:10px;background:#6a0dad;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Save Bio</button>
+    </div>
+
+    <!-- 4. VISIBILITY -->
+    <div style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid #eee">
+      <span style="width:44px;height:44px;background:#e6f7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#059669"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+      </span>
+      <span style="flex:1"><b style="font-size:15px;display:block;color:#111">Visibility</b><span id="visibilityText" style="font-size:12px;color:#888">Public - Everyone Can See</span></span>
+      <label style="position:relative;display:inline-block;width:52px;height:28px">
+        <input type="checkbox" id="visibilityToggle" checked onchange="toggleVisibility()" style="opacity:0;width:0;height:0">
+        <span id="toggleBg" style="position:absolute;inset:0;background:#6a0dad;border-radius:20px;transition:0.2s;cursor:pointer"></span>
+        <span id="toggleDot" style="position:absolute;top:3px;left:26px;width:22px;height:22px;background:#fff;border-radius:50%;transition:0.2s"></span>
+      </label>
+    </div>
+
+  </div>
+</div>
 </body>
   </html>
