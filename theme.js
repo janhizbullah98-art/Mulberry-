@@ -1,4 +1,4 @@
-// GLOBAL THEME - FINAL FIX
+// UNIVERSAL DARK MODE - V6 FINAL
 function applyTheme(){
   var isDark = localStorage.getItem('darkMode') === 'on' || localStorage.getItem('setting_dark') === 'on';
   if(isDark){ document.body.classList.add('dark-mode'); }
@@ -7,32 +7,35 @@ function applyTheme(){
 (function(){
   var style = document.createElement('style');
   style.innerHTML = `
-    body.dark-mode{background:#000 !important;color:#fff !important}
-    body.dark-mode .wrap, body.dark-mode .container, body.dark-mode main{background:#000 !important}
+    body.dark-mode{background:#000 !important}
 
-    /* 1. HOME - Feed Posts */
-    body.dark-mode .post, body.dark-mode .feed-item, body.dark-mode .card{background:#111 !important;border-color:#222 !important;color:#fff !important}
-    body.dark-mode .post *, body.dark-mode .card *{color:#fff !important}
-    body.dark-mode .post small, body.dark-mode .post span{color:#aaa !important}
+    /* SAB KUCH DARK */
+    body.dark-mode *:not(img):not(video){
+      background-color:#111 !important;
+      color:#fff !important;
+      border-color:#222 !important;
+    }
 
-    /* 2. CREATE - Photo/Video Buttons */
-    body.dark-mode button{background:#222 !important;color:#fff !important;border-color:#333 !important}
-    body.dark-mode .upload-btn, body.dark-mode .opt-btn{background:#222 !important;color:#fff !important}
-    body.dark-mode textarea, body.dark-mode input{background:#111 !important;color:#fff !important;border-color:#333 !important}
+    /* Menu, Header, Bottom - Pura Black */
+    body.dark-mode .menu, body.dark-mode .sidebar, body.dark-mode .drawer,
+    body.dark-mode header, body.dark-mode .topbar, body.dark-mode .bottomnav,
+    body.dark-mode .menu *, body.dark-mode .sidebar *, body.dark-mode header *{
+      background-color:#000 !important;
+    }
 
-    /* 3. PROFILE - Bio */
-    body.dark-mode .bio, body.dark-mode .bio *, body.dark-mode p{color:#fff !important}
-    body.dark-mode .bio{color:#ccc !important}
-    body.dark-mode .stats span, body.dark-mode .stats b{color:#fff !important}
+    /* BACK ARROW + ICONS - Ab dikhenge */
+    body.dark-mode i, body.dark-mode svg, body.dark-mode .back-btn,
+    body.dark-mode .back-arrow, body.dark-mode .back, body.dark-mode .arrow{
+      color:#fff !important;
+      fill:#fff !important;
+      background-color:#000 !important;
+    }
 
-    /* 4. MENU - Pura Black */
-    body.dark-mode .menu{background:#000 !important;width:100% !important;height:100vh !important}
-    body.dark-mode .menu button{background:#000 !important;color:#fff !important;border-color:#111 !important}
-
-    /* Bottom Nav */
-    body.dark-mode .bottomnav, body.dark-mode .bottom-nav{background:#000 !important;border-color:#222 !important}
-    body.dark-mode .bottomnav *, body.dark-mode .bottom-nav *{color:#fff !important}
-    body.dark-mode .topbar, body.dark-mode header{background:#000 !important}
+    /* Buttons */
+    body.dark-mode button{ background-color:#222 !important; color:#fff !important; }
+    body.dark-mode input, body.dark-mode textarea{
+      background-color:#111 !important; color:#fff !important;
+    }
   `;
   document.head.appendChild(style);
   if(document.body){ applyTheme(); } else { document.addEventListener('DOMContentLoaded', applyTheme); }
