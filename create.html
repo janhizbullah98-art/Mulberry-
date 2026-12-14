@@ -44,32 +44,6 @@ body{background:#fff;padding-bottom:90px}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
 </style>
-  <script>
-// Force Dark Mode - Checks Every 0.5 Seconds
-setInterval(function(){
-  var isDark = localStorage.getItem('darkMode') === 'on' || localStorage.getItem('setting_dark') === 'on';
-  if(isDark){
-    document.body.classList.add('dark-mode');
-    var all = document.querySelectorAll('*');
-    for(var i=0;i<all.length;i++){
-      var el = all[i];
-      if(el.tagName !== 'IMG' && el.tagName !== 'VIDEO'){
-        el.style.backgroundColor = '#111';
-        el.style.color = '#fff';
-        el.style.borderColor = '#222';
-      }
-    }
-    // Fix Photo / Video Buttons
-    var btns = document.querySelectorAll('button, div');
-    for(var j=0;j<btns.length;j++){
-      if(btns[j].innerText === 'Photo' || btns[j].innerText === 'Video'){
-        btns[j].style.backgroundColor = '#222';
-        btns[j].style.color = '#fff';
-      }
-    }
-  }
-}, 500);
-</script>
 </body>
 </head>
 <body>
@@ -230,5 +204,32 @@ async function doPost(){
   }
 }
 </script>
+  <script>
+// Force Dark Mode - Checks Every 0.5 Seconds
+setInterval(function(){
+  var isDark = localStorage.getItem('darkMode') === 'on' || localStorage.getItem('setting_dark') === 'on';
+  if(isDark){
+    document.body.classList.add('dark-mode');
+    var all = document.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var el = all[i];
+      if(el.tagName !== 'IMG' && el.tagName !== 'VIDEO'){
+        el.style.backgroundColor = '#111';
+        el.style.color = '#fff';
+        el.style.borderColor = '#222';
+      }
+    }
+    // Fix Photo / Video Buttons
+    var btns = document.querySelectorAll('button, div');
+    for(var j=0;j<btns.length;j++){
+      if(btns[j].innerText === 'Photo' || btns[j].innerText === 'Video'){
+        btns[j].style.backgroundColor = '#222';
+        btns[j].style.color = '#fff';
+      }
+    }
+  }
+}, 500);
+</script>
+</body>
 </body>
 </html>
