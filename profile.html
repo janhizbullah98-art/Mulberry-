@@ -28,7 +28,6 @@ a{text-decoration:none;color:inherit}
 .tabs{display:flex;border-bottom:1px solid #e4e6eb;margin-top:8px}
 .tabs div{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:#65676b;cursor:pointer}
 .tabs div.active{color:#6a0dad;border-bottom:2px solid #6a0dad}
-/* 3x3 GRID - CHOTA CHOTA */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
 .grid-item{aspect-ratio:1/1;position:relative;overflow:hidden;background:#f0f2f5;cursor:pointer}
 .grid-item img,.grid-item video{width:100%;height:100%;object-fit:cover;display:block}
@@ -41,7 +40,6 @@ a{text-decoration:none;color:inherit}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
-/* FULL VIEW */
 .viewer{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
 .viewer.show{display:flex}
 .viewer-top{display:flex;justify-content:space-between;align-items:center;padding:14px;color:#fff}
@@ -55,12 +53,12 @@ a{text-decoration:none;color:inherit}
 <div class="wrap">
 <div class="topbar">
 <div class="logo">Mulberry<span>.</span></div>
-<button class="menu-btn" onclick="alert('Menu baad me add hoga')">☰</button>
+<button class="menu-btn" onclick="openMenu()">☰</button>
 </div>
 <div class="profile">
 <div class="avatar" id="avatar">M</div>
 <div class="username" id="username">Loading...</div>
-<div class="bio" id="bio">Welcome to Mulberry 💜</div>
+<div class="bio" id="bio">Welcome to Mulberry</div>
 <div class="stats">
 <div><b id="postCount">0</b><span>Posts</span></div>
 <div><b>0</b><span>Followers</span></div>
@@ -96,6 +94,44 @@ a{text-decoration:none;color:inherit}
 <div class="viewer-media" id="viewerMedia"></div>
 <div class="viewer-cap" id="viewerCap"></div>
 </div>
+
+<!-- DARK BACKGROUND -->
+<div id="menuOverlay" onclick="closeMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:50"></div>
+
+<!-- RIGHT SIDE HALF MENU -->
+<div id="sideMenu" style="position:fixed;top:0;right:-75%;width:75%;max-width:300px;height:100%;background:#fff;z-index:60;transition:right 0.3s ease;box-shadow:-5px 0 20px rgba(0,0,0,0.2);padding:20px 0;overflow-y:auto">
+<div style="padding:0 20px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee">
+<b style="font-size:16px">Menu</b>
+<button onclick="closeMenu()" style="background:#f0f0f0;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer">X</button>
+</div>
+<button onclick="showToast('Edit Profile - Coming Soon')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
+<span style="width:40px;height:40px;background:#f2f2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+</span>
+<span><b style="font-size:15px;display:block;color:#111">Edit Profile</b><span style="font-size:12px;color:#888">Change Name, Bio, Photo</span></span>
+</button>
+<button onclick="showToast('Settings - Coming Soon')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
+<span style="width:40px;height:40px;background:#ece9ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#6a0dad"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96a7.007 7.007 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.007 7.007 0 0 0-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.14.24.42.34.66.22l2.39-.96c.5.38 1.04.69 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.25 1.12-.56 1.62-.94l2.39.96c.24.1.52 0 .66-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
+</span>
+<span><b style="font-size:15px;display:block;color:#111">Settings</b><span style="font-size:12px;color:#888">Professional Account</span></span>
+</button>
+<button onclick="shareProfile()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
+<span style="width:40px;height:40px;background:#e8f4ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+</span>
+<span><b style="font-size:15px;display:block;color:#111">Share Profile</b><span style="font-size:12px;color:#888">Send Link To Friends</span></span>
+<span style="margin-left:auto;color:#999;font-size:18px">></span>
+</button>
+<div style="height:1px;background:#eee;margin:12px 20px"></div>
+<button onclick="showToast('Log Out - Coming Soon')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
+<span style="width:40px;height:40px;background:#ffeef0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#e11d48"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+</span>
+<span><b style="font-size:15px;display:block;color:#e11d48">Log Out</b><span style="font-size:12px;color:#888">Sign Out From Account</span></span>
+</button>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig);
@@ -106,10 +142,10 @@ async function askUsername(user){
   while(true){
     var u = prompt("Choose your Username:", "");
     if(!u) continue; u = u.trim();
-    if(u.length < 3){ alert("Kam se kam 3 letters"); continue; }
-    if(u.includes(" ")){ alert("Space nahi"); continue; }
+    if(u.length < 3){ alert("Minimum 3 letters"); continue; }
+    if(u.includes(" ")){ alert("No spaces allowed"); continue; }
     var check = await db.collection("usernames").doc(u.toLowerCase()).get();
-    if(check.exists){ alert("Ye Username pehle se liya hua hai!"); continue; }
+    if(check.exists){ alert("This username is already taken!"); continue; }
     await db.collection("usernames").doc(u.toLowerCase()).set({uid:user.uid, username:u, email:user.email});
     await db.collection("users").doc(user.uid).set({username:u, email:user.email}, {merge:true});
     await user.updateProfile({displayName:u});
@@ -133,7 +169,6 @@ auth.onAuthStateChanged(async (user)=>{
   else avatar.innerText = username.charAt(0).toUpperCase();
   var doc2 = await db.collection("users").doc(user.uid).get();
   if(doc2.exists && doc2.data().bio) document.getElementById("bio").innerText = doc2.data().bio;
-  // LIVE LISTENER - AB GHAIB NAHI HOGA
   db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{
     allPosts = [];
     snap.forEach(doc=>{ allPosts.push(doc.data()); });
@@ -145,7 +180,6 @@ function renderGrids(){
   document.getElementById("postCount").innerText = allPosts.length;
   let photos = allPosts.filter(p=>p.type!=="video" && p.type!=="reel");
   let videos = allPosts.filter(p=>p.type==="video" || p.type==="reel");
-  // POSTS GRID - PEHLA TILE CREATE NOW
   let html = '<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
   photos.forEach((p,i)=>{
     let idx = allPosts.indexOf(p);
@@ -153,11 +187,10 @@ function renderGrids(){
   });
   document.getElementById("grid-posts").innerHTML = html;
   document.getElementById("empty-posts").style.display = photos.length===0 ? "block" : "none";
-  // REELS GRID - PEHLA TILE BHI CREATE
   let rhtml = '<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
   videos.forEach(p=>{
     let idx = allPosts.indexOf(p);
-    rhtml += '<div class="grid-item" onclick="openViewer('+idx+')"><video src="'+p.media+'" muted></video><span class="video-badge">▶ Reel</span></div>';
+    rhtml += '<div class="grid-item" onclick="openViewer('+idx+')"><video src="'+p.media+'" muted></video><span class="video-badge">Reel</span></div>';
   });
   document.getElementById("grid-reels").innerHTML = rhtml;
   document.getElementById("empty-reels").style.display = videos.length===0 ? "block" : "none";
@@ -181,65 +214,6 @@ function switchTab(tab){
   document.getElementById("tab-"+tab).classList.add("active");
   document.getElementById("section-"+tab).style.display="block";
 }
-</script>
-  <!-- TOP BAR -->
-<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;position:sticky;top:0;z-index:10">
-  <div style="font-size:18px;font-weight:800">@your_name</div>
-  <button onclick="openMenu()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M3 6h18v2H3V6zm3 5h12v2H6v-2zm-3 5h18v2H3v-2z"/></svg>
-  </button>
-</div>
-
-<!-- DARK BACKGROUND -->
-<div id="menuOverlay" onclick="closeMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:50"></div>
-
-<!-- RIGHT SIDE HALF MENU -->
-<div id="sideMenu" style="position:fixed;top:0;right:-75%;width:75%;max-width:300px;height:100%;background:#fff;z-index:60;transition:right 0.3s ease;box-shadow:-5px 0 20px rgba(0,0,0,0.2);padding:20px 0;overflow-y:auto">
-
-  <div style="padding:0 20px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee">
-    <b style="font-size:16px">Menu</b>
-    <button onclick="closeMenu()" style="background:#f0f0f0;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer">X</button>
-  </div>
-
-  <!-- 1. EDIT PROFILE -->
-  <button onclick="showToast('Edit Profile - Coming Soon')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-    <span style="width:40px;height:40px;background:#f2f2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-    </span>
-    <span><b style="font-size:15px;display:block;color:#111">Edit Profile</b><span style="font-size:12px;color:#888">Change Name, Bio, Photo</span></span>
-  </button>
-
-  <!-- 2. SETTINGS - PROFESSIONAL -->
-  <button onclick="showToast('Settings - Coming Soon')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-    <span style="width:40px;height:40px;background:#ece9ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="#6a0dad"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96a7.007 7.007 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.007 7.007 0 0 0-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.14.24.42.34.66.22l2.39-.96c.5.38 1.04.69 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.25 1.12-.56 1.62-.94l2.39.96c.24.1.52 0 .66-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
-    </span>
-    <span><b style="font-size:15px;display:block;color:#111">Settings</b><span style="font-size:12px;color:#888">Professional Account</span></span>
-    <span style="margin-left:auto;background:#6a0dad;color:#fff;font-size:10px;padding:4px 9px;border-radius:10px;font-weight:700">PRO</span>
-  </button>
-
-  <!-- 3. SHARE PROFILE -->
-  <button onclick="shareProfile()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-    <span style="width:40px;height:40px;background:#e8f4ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-    </span>
-    <span><b style="font-size:15px;display:block;color:#111">Share Profile</b><span style="font-size:12px;color:#888">Send Link To Friends</span></span>
-    <span style="margin-left:auto;color:#999;font-size:18px">></span>
-  </button>
-
-  <div style="height:1px;background:#eee;margin:12px 20px"></div>
-
-  <!-- 4. LOG OUT -->
-  <button onclick="showToast('Log Out - Coming Soon')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-    <span style="width:40px;height:40px;background:#ffeef0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="#e11d48"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-    </span>
-    <span><b style="font-size:15px;display:block;color:#e11d48">Log Out</b><span style="font-size:12px;color:#888">Sign Out From Account</span></span>
-  </button>
-
-</div>
-
-<script>
 function openMenu(){
   document.getElementById("sideMenu").style.right = "0";
   document.getElementById("menuOverlay").style.display = "block";
@@ -266,4 +240,4 @@ function shareProfile(){
 }
 </script>
 </body>
-                                                 </html>
+  </html>
