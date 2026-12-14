@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy</title>
+<style>
+body{font-family:Arial;margin:0;background:#fff}
+.header{display:flex;align-items:center;padding:15px;border-bottom:1px solid #eee}
+.header a{font-size:22px;text-decoration:none;color:#000;margin-right:15px}
+.header b{font-size:18px}
+.menu{padding:15px}
+.row{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:12px}
+.row small{display:block;color:#888;margin-top:3px}
+.toggle{width:45px;height:24px;background:#ccc;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
+.toggle.on{background:#0095f6}
+.toggle:after{content:'';width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:0.2s}
+.toggle.on:after{left:23px}
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="settings.html">←</a><b>Privacy</b>
+</div>
+
+<div class="menu">
+  <div class="row">
+    <div><b>Account Visibility</b><small>Private = Only followers can see</small></div>
+    <div class="toggle" id="accountPrivate" onclick="togglePrivacy(this,'accountPrivate')"></div>
+  </div>
+
+  <div class="row">
+    <div><b>Saved Videos</b><small>Private = Only you can see saved</small></div>
+    <div class="toggle" id="savedPrivate" onclick="togglePrivacy(this,'savedPrivate')"></div>
+  </div>
+
+  <div class="row">
+    <div><b>Allow Others To View Following</b><small>Off = No one can see your following</small></div>
+    <div class="toggle on" id="allowFollowing" onclick="togglePrivacy(this,'allowFollowing')"></div>
+  </div>
+</div>
+
+<script>
+function togglePrivacy(el, key){
+  el.classList.toggle('on');
+  var isOn = el.classList.contains('on');
+  localStorage.setItem('privacy_'+key, isOn ? 'on' : 'off');
+  alert(key + ' : ' + (isOn ? 'ON' : 'OFF'));
+}
+
+// Load Saved Settings On Open
+window.onload = function(){
+  ['accountPrivate','savedPrivate','allowFollowing'].forEach(function(key){
+    var val = localStorage.getItem('privacy_'+key);
+    if(val === 'on') document.getElementById(key).classList.add('on');
+    if(val === 'off') document.getElementById(key).classList.remove('on');
+  });
+}
+</script>
+</body>
+  </html>
