@@ -294,6 +294,7 @@ function openBioEdit(){
   box.style.display = box.style.display === "block" ? "none" : "block";
   document.getElementById("newBioInput").value = document.getElementById("bio").innerText;
 }
+    
 function saveBio(){
   var val = document.getElementById("newBioInput").value.trim();
   document.getElementById("bio").innerText = val || "Welcome to Mulberry";
