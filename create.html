@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="theme.js?v=7"></script>
+<script src="theme.js?v=7"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
 body{background:#fff;padding-bottom:90px}
@@ -44,7 +44,6 @@ body{background:#fff;padding-bottom:90px}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
 </style>
-</body>
 </head>
 <body>
 <div class="wrap">
@@ -204,32 +203,36 @@ async function doPost(){
   }
 }
 </script>
-  <script>
-// Force Dark Mode - Checks Every 0.5 Seconds
+<script>
+// Force Dark Mode - Universal Check
 setInterval(function(){
-  var isDark = localStorage.getItem('darkMode') === 'on' || localStorage.getItem('setting_dark') === 'on';
+  var v1 = localStorage.getItem('darkMode');
+  var v2 = localStorage.getItem('setting_dark');
+  var v3 = localStorage.getItem('theme');
+  var isDark = (v1 === 'on' || v1 === 'dark' || v1 === 'true' || v1 === '1' || v1 === 'enabled' ||
+                v2 === 'on' || v2 === 'dark' || v2 === 'true' || v2 === '1' || v2 === 'enabled' ||
+                v3 === 'dark' || v3 === 'on');
   if(isDark){
-    document.body.classList.add('dark-mode');
     var all = document.querySelectorAll('*');
     for(var i=0;i<all.length;i++){
       var el = all[i];
-      if(el.tagName !== 'IMG' && el.tagName !== 'VIDEO'){
+      if(el.tagName !== 'IMG' && el.tagName !== 'VIDEO' && el.tagName !== 'SVG' && el.tagName !== 'PATH'){
         el.style.backgroundColor = '#111';
         el.style.color = '#fff';
         el.style.borderColor = '#222';
       }
     }
-    // Fix Photo / Video Buttons
-    var btns = document.querySelectorAll('button, div');
-    for(var j=0;j<btns.length;j++){
-      if(btns[j].innerText === 'Photo' || btns[j].innerText === 'Video'){
-        btns[j].style.backgroundColor = '#222';
-        btns[j].style.color = '#fff';
-      }
+    var labels = document.querySelectorAll('label');
+    for(var j=0;j<labels.length;j++){
+      labels[j].style.backgroundColor = '#222';
+      labels[j].style.color = '#fff';
     }
+    var nav = document.querySelector('.bottom-nav');
+    if(nav){ nav.style.backgroundColor = '#000'; }
+    var top = document.querySelector('.top');
+    if(top){ top.style.backgroundColor = '#000'; }
   }
 }, 500);
 </script>
 </body>
-</body>
-</html>
+                                                        </html>
