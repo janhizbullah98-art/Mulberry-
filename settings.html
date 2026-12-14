@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<style>
+body{font-family:Arial;margin:0;background:#fff}
+.header{display:flex;align-items:center;padding:15px;border-bottom:1px solid #eee}
+.header a{font-size:22px;text-decoration:none;color:#000;margin-right:15px}
+.header b{font-size:18px}
+.menu{padding:15px}
+.menu button{width:100%;padding:16px;text-align:left;background:#f8f8f8;border:1px solid #eee;border-radius:12px;margin-bottom:12px;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.toggle{width:45px;height:24px;background:#ccc;border-radius:20px;position:relative}
+.toggle.on{background:#0095f6}
+.toggle:after{content:'';width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:0.2s}
+.toggle.on:after{left:23px}
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="profile.html">←</a><b>Settings</b>
+</div>
+
+<div class="menu">
+  <button onclick="location.href='privacy.html'">Privacy <span>›</span></button>
+
+  <button onclick="toggle(this,'notif')">Notifications <span class="toggle" id="notif"></span></button>
+
+  <button onclick="toggle(this,'dark')">Dark Mode <span class="toggle" id="dark"></span></button>
+
+  <button onclick="location.href='blocked.html'">Blocked Users <span>›</span></button>
+</div>
+
+<script>
+function toggle(btn,id){
+  var t = document.getElementById(id);
+  t.classList.toggle('on');
+  if(id==='dark'){
+    document.body.style.background = t.classList.contains('on') ? '#000' : '#fff';
+    document.body.style.color = t.classList.contains('on') ? '#fff' : '#000';
+  }
+  localStorage.setItem('setting_'+id, t.classList.contains('on') ? 'on' : 'off');
+}
+</script>
+</body>
+                                                    </html>
