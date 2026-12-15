@@ -237,10 +237,12 @@ function showToast(msg){ alert(msg); }
   localStorage.removeItem('mulberry_photo');
   window.location.href = "login.html";
   }
-function shareProfile(){
-  var link = "https://mulberry.app/@your_name";
+  function shareProfile(){
+  var myName = localStorage.getItem("mulberry_username") || "user";
+  var base = window.location.origin + window.location.pathname.replace("profile.html", "");
+  var link = base + "user-profile.html?user=" + myName;
   if(navigator.share){
-    navigator.share({ title: "My Mulberry Profile", text: "Check My Profile", url: link });
+    navigator.share({ title: "My Mulberry Profile", text: "Check My Profile @" + myName, url: link });
   } else {
     var temp = document.createElement("input");
     temp.value = link;
@@ -251,7 +253,7 @@ function shareProfile(){
     showToast("Profile Link Copied!");
   }
   closeMenu();
-}
+    }
 function openEditProfile(){
   closeMenu();
   document.getElementById("editPage").style.display = "block";
