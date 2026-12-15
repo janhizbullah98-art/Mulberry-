@@ -18,7 +18,8 @@ body{background:#fff;padding-bottom:90px}
 .top b{font-size:18px}
 .post-top-btn{background:#6a0dad;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-weight:700;cursor:pointer}
 .post-top-btn:disabled{background:#ccc}
-.ava{width:42px;height:42px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.ava{width:42px;height:42px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
 .user-row{display:flex;gap:10px;align-items:center;margin-top:14px}
 .preview{margin-top:14px}
 .preview img,.preview video{width:100%;border-radius:12px;max-height:380px;object-fit:cover;display:block}
@@ -97,6 +98,11 @@ auth.onAuthStateChanged(async function(u){
   var name = localStorage.getItem("mulberry_username") || u.displayName || "User";
   document.getElementById("uname").innerText = "@" + name;
   document.getElementById("ava").innerText = name.charAt(0).toUpperCase();
+  var pic = localStorage.getItem("mulberry_photo") || localStorage.getItem("mulberry_profilePic") || u.photoURL || "";
+  if(!pic){
+    try{ var d = await db.collection("users").doc(u.uid).get(); if(d.exists) pic = d.data().photoURL || d.data().profilePic || d.data().photo || d.data().avatar || ""; }catch(e){}
+  }
+  if(pic) document.getElementById("ava").innerHTML = '<img src="'+pic+'">';
 });
 function navClick(el){
   if(isUploading){
@@ -190,11 +196,12 @@ async function doPost(){
     }
     var fullCaption = desc;
     if(hash) fullCaption += "\n" + hash;
-    await db.collection("posts").add({ uid: currentUser.uid, username: name, caption: fullCaption, description: desc, hashtags: hash, media: mediaUrl, type: fileType || "photo", createdAt: Date.now(), likes: 0 });
+    // FIX: media + mediaUrl + imageUrl + videoUrl - sab naam save taake Home ko mil jaye
+    await db.collection("posts").add({ uid: currentUser.uid, username: name, caption: fullCaption, text: fullCaption, description: desc, hashtags: hash, media: mediaUrl, mediaUrl: mediaUrl, imageUrl: fileType==="photo" ? mediaUrl : "", videoUrl: fileType==="video" ? mediaUrl : "", type: fileType || "photo", createdAt: firebase.firestore.FieldValue.serverTimestamp(), likes: 0, userPhoto: localStorage.getItem("mulberry_photo") || localStorage.getItem("mulberry_profilePic") || currentUser.photoURL || "" });
     isUploading = false;
     setMini(100, "Done!");
     showToast("Posted! Done");
-    setTimeout(function(){ document.getElementById("miniBar").classList.remove("show"); window.location.href="profile.html"; }, 900);
+    setTimeout(function(){ document.getElementById("miniBar").classList.remove("show"); window.location.href="index.html"; }, 900);
   }catch(e){
     isUploading = false;
     document.getElementById("miniBar").classList.remove("show");
@@ -203,36 +210,5 @@ async function doPost(){
   }
 }
 </script>
-<script>
-// Force Dark Mode - Universal Check
-setInterval(function(){
-  var v1 = localStorage.getItem('darkMode');
-  var v2 = localStorage.getItem('setting_dark');
-  var v3 = localStorage.getItem('theme');
-  var isDark = (v1 === 'on' || v1 === 'dark' || v1 === 'true' || v1 === '1' || v1 === 'enabled' ||
-                v2 === 'on' || v2 === 'dark' || v2 === 'true' || v2 === '1' || v2 === 'enabled' ||
-                v3 === 'dark' || v3 === 'on');
-  if(isDark){
-    var all = document.querySelectorAll('*');
-    for(var i=0;i<all.length;i++){
-      var el = all[i];
-      if(el.tagName !== 'IMG' && el.tagName !== 'VIDEO' && el.tagName !== 'SVG' && el.tagName !== 'PATH'){
-        el.style.backgroundColor = '#111';
-        el.style.color = '#fff';
-        el.style.borderColor = '#222';
-      }
-    }
-    var labels = document.querySelectorAll('label');
-    for(var j=0;j<labels.length;j++){
-      labels[j].style.backgroundColor = '#222';
-      labels[j].style.color = '#fff';
-    }
-    var nav = document.querySelector('.bottom-nav');
-    if(nav){ nav.style.backgroundColor = '#000'; }
-    var top = document.querySelector('.top');
-    if(top){ top.style.backgroundColor = '#000'; }
-  }
-}, 500);
-</script>
 </body>
-                                                        </html>
+  </html>
