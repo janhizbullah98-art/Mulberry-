@@ -270,20 +270,31 @@ function previewPhoto(e){
   var file = e.target.files[0];
   if(!file) return;
   var reader = new FileReader();
-  reader.onload = async function(ev){
-    var pic = ev.target.result;
-    document.getElementById("avatar").innerHTML = '<img src="'+pic+'">';
-    localStorage.setItem("mulberry_photo", pic);
-    // FIX: Pic ko Firebase me bhi save karo taake Home pe sab ko dikhe
-    try{
-      if(auth.currentUser){
-        await db.collection("users").doc(auth.currentUser.uid).set({ photoURL: pic, profilePic: pic, photo: pic }, {merge:true});
-      }
-    }catch(err){ console.log(err); }
-    showToast("Profile Photo Updated");
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = async function(){
+      // User bari lagaye, Code khud chota karega - 300px
+      var canvas = document.createElement("canvas");
+      var w = img.width, h = img.height;
+      var max = 300;
+      if(w > max){ h = h * max / w; w = max; }
+      if(h > max){ w = w * max / h; h = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img,0,0,w,h);
+      var pic = canvas.toDataURL("image/jpeg", 0.6);
+      document.getElementById("avatar").innerHTML = '<img src="'+pic+'">';
+      localStorage.setItem("mulberry_photo", pic);
+      try{
+        if(auth.currentUser){
+          await db.collection("users").doc(auth.currentUser.uid).set({ photoURL: pic, profilePic: pic, photo: pic }, {merge:true});
+        }
+        showToast("Profile Photo Updated");
+      }catch(err){ showToast("Try Again", true); }
+    };
+    img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
-}
+        }
 function openNameEdit(){
   var box = document.getElementById("nameEditBox");
   box.style.display = box.style.display === "block" ? "none" : "block";
