@@ -82,7 +82,10 @@ function like(btn){ btn.classList.toggle("liked"); btn.innerText = btn.classList
 function escapeHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function timeAgo(ts){
   if(!ts) return "Just now";
-  var d = ts.toDate ? ts.toDate() : new Date(ts);
+  var d = null;
+  if(ts.toDate) d = ts.toDate();
+  else if(typeof ts === "number") d = new Date(ts);
+  else d = new Date(ts);
   var diff = Math.floor((Date.now()-d.getTime())/1000);
   if(diff<60) return "Just now";
   if(diff<3600) return Math.floor(diff/60)+" min ago";
@@ -94,8 +97,21 @@ const feed = document.getElementById("feed");
 const seenIds = new Set();
 let firstLoad = true;
 let myUid = "";
+let myPhoto = "";
 
-// ===== FACEBOOK JESA FEED =====
+async function getUserPhoto(uid, fallback){
+  if(fallback) return fallback;
+  if(uid === myUid && myPhoto) return myPhoto;
+  try{
+    var doc = await db.collection("users").doc(uid).get();
+    if(doc.exists){
+      var u = doc.data();
+      return u.photoURL || u.profilePic || u.photo || u.avatar || u.profilePhoto || "";
+    }
+  }catch(e){}
+  return "";
+}
+
 db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>{
   if(snap.empty){
     feed.innerHTML = '<div class="empty">Abhi koi Post nahi hai.<br>Pehlai Post tum banao! 💜</div>';
@@ -105,18 +121,23 @@ db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>
   var emptyDiv = feed.querySelector(".empty");
   if(emptyDiv) emptyDiv.remove();
 
-  snap.docChanges().forEach((change)=>{
+  snap.docChanges().forEach(async (change)=>{
     if(change.type !== "added") return;
     var id = change.doc.id;
     if(seenIds.has(id)) return;
     seenIds.add(id);
     var p = change.doc.data();
     var name = p.username || p.userName || p.name || "User";
-    var text = p.text || p.caption || p.content || "";
-    var img = p.imageUrl || p.image || p.mediaUrl || p.photoUrl || "";
-    var video = p.videoUrl || p.video || "";
+    var text = p.text || p.caption || p.content || p.description || "";
+    // OLD + NEW - Dono ka Media - Old wali media se, Nayi wali imageUrl/videoUrl se
+    var img = p.imageUrl || p.image || p.mediaUrl || p.media || p.photoUrl || "";
+    var video = p.videoUrl || p.video || (p.type==="video" ? (p.media || p.mediaUrl || "") : "") || "";
+    // Agar type photo hai aur video me kuch aa gaya to usko img bana do
+    if(p.type==="photo" && video && !img){ img = video; video = ""; }
     var likes = p.likes || 0;
-    var photo = p.userPhoto || p.photoURL || p.avatar || "";
+    var uid = p.uid || p.userId || p.authorId || "";
+    var photo = p.userPhoto || p.photoURL || p.profilePic || p.avatar || p.userAvatar || "";
+    photo = await getUserPhoto(uid, photo);
     var ava = photo ? '<img src="'+photo+'">' : name.charAt(0).toUpperCase();
     var media = "";
     if(video) media = '<video class="post-video" src="'+video+'" controls playsinline preload="metadata"></video>';
@@ -128,9 +149,8 @@ db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>
     if(firstLoad){
       feed.appendChild(div);
     } else {
-      // Nayi Post baghair Refresh ke sab se upar
       feed.prepend(div);
-      if(p.uid === myUid || p.userId === myUid){
+      if(uid === myUid){
         window.scrollTo({top:0, behavior:"smooth"});
       } else {
         document.getElementById("newPostBtn").style.display = "block";
@@ -141,14 +161,22 @@ db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>
   document.getElementById("loadMore").innerText = "You are all caught up! 💜";
 });
 
-auth.onAuthStateChanged((user)=>{
+auth.onAuthStateChanged(async (user)=>{
   if(!user) return;
   myUid = user.uid;
   var username = localStorage.getItem("mulberry_username") || user.displayName || "M";
   var mini = document.getElementById("miniAvatar");
-  if(user.photoURL){ mini.innerHTML = '<img src="'+user.photoURL+'">'; }
+  var savedPic = localStorage.getItem("mulberry_photo") || localStorage.getItem("mulberry_profilePic") || user.photoURL || "";
+  if(!savedPic){
+    try{
+      var doc = await db.collection("users").doc(user.uid).get();
+      if(doc.exists) savedPic = doc.data().photoURL || doc.data().profilePic || doc.data().photo || doc.data().avatar || doc.data().profilePhoto || "";
+    }catch(e){}
+  }
+  myPhoto = savedPic;
+  if(savedPic){ mini.innerHTML = '<img src="'+savedPic+'">'; }
   else { mini.innerText = username.charAt(0).toUpperCase(); }
 });
 </script>
 </body>
-  </html>
+</html>
