@@ -7,28 +7,31 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="theme.js?v=4"></script>
+<script src="theme.js?v=4"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
 body{background:#f0f2f5;padding:0 0 90px}
 a{text-decoration:none;color:inherit}
 .wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e4e6eb;position:sticky;top:0;background:#fff;z-index:10}
-.logo{font-size:26px;font-weight:700;color:#6a0dad}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #e4e6eb;position:sticky;top:0;background:#fff;z-index:10}
+.logo{font-size:20px;font-weight:700;color:#6a0dad;display:flex;align-items:center;gap:6px}
 .logo span{color:#050505}
-.top-icons{display:flex;gap:10px}
-.top-icons a{width:38px;height:38px;background:#f0f2f5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
-.create-box{display:flex;gap:10px;padding:14px 16px;border-bottom:8px solid #f0f2f5;align-items:center}
-.avatar-mini{width:40px;height:40px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;overflow:hidden}
+.logo img{width:28px;height:28px;border-radius:8px}
+.top-icons{display:flex;gap:8px}
+.top-icons a,.top-icons button{width:32px;height:32px;background:#f0f2f5;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.create-box{display:flex;gap:8px;padding:8px 12px;border-bottom:6px solid #f0f2f5;align-items:center}
+.avatar-mini{width:32px;height:32px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;overflow:hidden;font-size:14px}
 .avatar-mini img{width:100%;height:100%;object-fit:cover}
-.create-input{flex:1;background:#f0f2f5;border:none;padding:11px 14px;border-radius:20px;font-size:14px;cursor:pointer;color:#65676b;text-align:left}
-.post{padding:14px 16px;border-bottom:8px solid #f0f2f5;background:#fff}
+.create-input{flex:1;background:#f0f2f5;border:none;padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer;color:#65676b;text-align:left}
+.post{padding:12px;border-bottom:8px solid #f0f2f5;background:#fff}
 .post-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.post-ava{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+.post-ava{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden}
+.post-ava img{width:100%;height:100%;object-fit:cover}
 .post-head b{font-size:15px}
 .post-head span{font-size:12px;color:#65676b;display:block}
 .post-text{font-size:15px;line-height:1.5;margin-bottom:10px}
 .post-img{width:100%;border-radius:10px;object-fit:cover;display:block;max-height:380px}
+.post-video{width:100%;border-radius:10px;display:block;max-height:420px;background:#000}
 .post-stats{padding:10px 0;color:#65676b;font-size:13px;border-bottom:1px solid #f0f2f5}
 .post-actions{display:flex;justify-content:space-around;padding-top:8px}
 .post-actions button{border:none;background:none;font-size:14px;color:#65676b;cursor:pointer;padding:6px}
@@ -38,13 +41,15 @@ a{text-decoration:none;color:inherit}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
 .load-more{text-align:center;padding:20px;color:#65676b;font-size:14px}
+.empty{text-align:center;padding:40px 20px;color:#65676b}
+.new-post-btn{display:none;text-align:center;background:#6a0dad;color:#fff;padding:10px;margin:10px;border-radius:20px;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="topbar">
-<div class="logo"><img src="logo.png" style="width:38px;height:38px;border-radius:10px"> Mulberry<span>.</span></div>
-<div class="top-icons"><a href="profile.html">👤</a><a href="alerts.html">🔔</a></div>
+<div class="logo"><img src="logo.png"> Mulberry<span>.</span></div>
+<div class="top-icons"><button onclick="window.location.href='search.html'">🔍</button><a href="profile.html">👤</a></div>
 </div>
 
 <div class="create-box">
@@ -52,12 +57,14 @@ a{text-decoration:none;color:inherit}
 <button class="create-input" onclick="window.location.href='create.html'">What's on your mind?</button>
 </div>
 
+<div class="new-post-btn" id="newPostBtn" onclick="location.reload()">⬆️ New Posts - Tap to Refresh</div>
+
 <div id="feed"></div>
-<div class="load-more" id="loadMore">Loading more posts... ⏳</div>
+<div class="load-more" id="loadMore">Loading posts... ⏳</div>
 </div>
 
 <div class="bottom-nav">
-<a href="index.html" class="active"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="index.html" class="active" onclick="location.reload(); return false;"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
 <a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
 <a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
@@ -68,90 +75,75 @@ a{text-decoration:none;color:inherit}
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-function like(btn){ btn.classList.toggle("liked"); btn.innerText = btn.classList.contains("liked") ? "❤️ Liked" : "❤️ Like"; }
 
-// ===== 10K INFINITE POSTS - KABHI KHATAM NAHI HONGE =====
-const names = ["Ali Khan","Sara Ahmed","Ahmed Raza","Fatima Khan","Usman Ali","Ayesha Malik","Bilal Ahmad","Maryam Khan","Hassan Sheikh","Zainab Ali","Danish Khan","Nimra Shah","Saad Malik","Hira Khan","Umar Farooq","Mahnoor Ali","Arslan Ahmed","Khadija Khan","Fahad Khan","Sana Javed","Hamza Ali","Laiba Khan","Waqas Ahmad","Amina Raza","Taha Khan","Eman Fatima","Yasir Khan","Areeba Malik","Imran Khan","Noor Fatima","Junaid Ahmed","Aliza Khan","Shahbaz Ali","Rabia Khan","Kashif Mehmood","Anaya Ali","Zeeshan Khan","Iqra Khan","Muneeb Ahmad","Farah Ali"];
-const colors = ["#2196F3","#E91E63","#FF5722","#4CAF50","#9C27B0","#FF9800","#00BCD4","#673AB7","#F44336","#009688"];
-const texts = [
-"Welcome to Mulberry. This is a new platform for creators. 💜",
-"Peshawar ka mausam aj boht pyara hai! 🌧️ Chai + Barish = Perfect combo ☕",
-"New bike li hai guys! Kaisi lagi? 🏍️🔥",
-"Aj maine biryani banayi! Kis kis ko khani hai? 😋🍲",
-"Mulberry pe 1000 followers ho gaye! Thank you so much! 🎉💜",
-"New dress kaisa hai? Shopping se wapis aayi hun 🛍️✨",
-"Cricket match jeet gaye! Pakistan Zindabad! 🇵🇰🏏",
-"Good morning Mulberry family! Aj ka din boht acha guzre 🤲💜",
-"Aj university me boht maza aya! Friends ke saath full enjoy 😍",
-"New song sun rahe ho? Boht acha hai 🎵🔥",
-"Aj gym me 2 ghante workout kiya! 💪 No pain no gain!",
-"Chai peene ka mood hai, kon aayega? ☕😊",
-"Aj ka sunset kitna pyara hai! 🌅 Nature is beautiful",
-"New phone liya hai! Camera boht acha hai 📱📸",
-"Weekend plans? Kahan ja rahe ho sab? 🎉",
-"Aj khana maine khud banaya, kaisa laga? 👨‍🍳",
-"Mulberry is the best app! Sab download karo 💜",
-"Barish me bheegne ka apna hi maza hai 🌧️😍",
-"Aj boht khush hun! Allah ka shukar hai 🤲",
-"New video upload ki hai, dekh ke batao kaisi lagi? 🎬",
-"Study time! Exams aa rahe hain 📚😅",
-"Dost ke saath long drive pe ja raha hun 🚗💨",
-"Aj ki chai special hai, adrak wali ☕🔥",
-"Zindagi me khush rehna seekho! 😊💜",
-"New haircut kaisa hai? ✂️😎",
-"Football match dekh rahe ho? Kya match hai! ⚽🔥",
-"Aj ammi ne mere liye halwa banaya 😋❤️",
-"Mulberry pe naya dost bana! Welcome bro 🤝",
-"Rainy day + Pakore = Love 🌧️🍟",
-"Aj office me boht kaam tha, thak gaya 😴"
-];
+function like(btn){ btn.classList.toggle("liked"); btn.innerText = btn.classList.contains("liked") ? "❤️ Liked" : "❤️ Like"; }
+function escapeHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function timeAgo(ts){
+  if(!ts) return "Just now";
+  var d = ts.toDate ? ts.toDate() : new Date(ts);
+  var diff = Math.floor((Date.now()-d.getTime())/1000);
+  if(diff<60) return "Just now";
+  if(diff<3600) return Math.floor(diff/60)+" min ago";
+  if(diff<86400) return Math.floor(diff/3600)+" hrs ago";
+  return d.toLocaleDateString();
+}
 
 const feed = document.getElementById("feed");
-let loaded = 0;
-let round = 1;
-const TOTAL = 10000; // 10K Posts
+const seenIds = new Set();
+let firstLoad = true;
+let myUid = "";
 
-function createPost(i){
-  const name = names[i % names.length];
-  const color = colors[i % colors.length];
-  const text = texts[i % texts.length];
-  const likes = Math.floor(Math.random()*5000)+100;
-  const comments = Math.floor(Math.random()*800)+10;
-  const hours = (i % 23) + 1;
-  const div = document.createElement("div");
-  div.className = "post";
-  // Photo har dafa nayi - round + i se kabhi repeat nahi hogi
-  const imgId = (round * 10000) + i;
-  div.innerHTML = '<div class="post-head"><div class="post-ava" style="background:'+color+'">'+name.charAt(0)+'</div><div><b>'+name+'</b><span>'+hours+' hrs ago • Public</span></div></div><div class="post-text">'+text+'</div><img class="post-img" loading="lazy" src="https://picsum.photos/400/300?random='+imgId+'"><div class="post-stats">'+likes+' Likes &nbsp; '+comments+' Comments • 45 Shares</div><div class="post-actions"><button onclick="like(this)">❤️ Like</button><button>💬 Comment</button><button>↗️ Share</button></div>';
-  return div;
-}
+// ===== FACEBOOK JESA FEED =====
+db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>{
+  if(snap.empty){
+    feed.innerHTML = '<div class="empty">Abhi koi Post nahi hai.<br>Pehlai Post tum banao! 💜</div>';
+    document.getElementById("loadMore").innerText = "";
+    return;
+  }
+  var emptyDiv = feed.querySelector(".empty");
+  if(emptyDiv) emptyDiv.remove();
 
-function loadBatch(){
-  // Agar 10K khatam ho gaye to dobara shuru - KABHI KHATAM NAHI HONGE
-  if(loaded >= TOTAL){
-    loaded = 0;
-    round++;
-    document.getElementById("loadMore").innerText = "🔄 10K posts khatam ho gaye, dobara shuru! Round "+round+"... ⏳";
-  }
-  for(let j=0;j<20;j++){
-    feed.appendChild(createPost(loaded));
-    loaded++;
-  }
-  document.getElementById("loadMore").innerText = "Loading more posts... ⏳ Total loaded: "+(loaded + (round-1)*10000)+" | Round "+round+" ♾️";
-}
-loadBatch();
-let loading = false;
-window.addEventListener("scroll", ()=>{
-  if(loading) return;
-  if(window.innerHeight + window.scrollY >= document.body.scrollHeight - 600){
-    loading = true;
-    setTimeout(()=>{ loadBatch(); loading = false; }, 300);
-  }
+  snap.docChanges().forEach((change)=>{
+    if(change.type !== "added") return;
+    var id = change.doc.id;
+    if(seenIds.has(id)) return;
+    seenIds.add(id);
+    var p = change.doc.data();
+    var name = p.username || p.userName || p.name || "User";
+    var text = p.text || p.caption || p.content || "";
+    var img = p.imageUrl || p.image || p.mediaUrl || p.photoUrl || "";
+    var video = p.videoUrl || p.video || "";
+    var likes = p.likes || 0;
+    var photo = p.userPhoto || p.photoURL || p.avatar || "";
+    var ava = photo ? '<img src="'+photo+'">' : name.charAt(0).toUpperCase();
+    var media = "";
+    if(video) media = '<video class="post-video" src="'+video+'" controls playsinline preload="metadata"></video>';
+    else if(img) media = '<img class="post-img" loading="lazy" src="'+img+'">';
+    var div = document.createElement("div");
+    div.className = "post";
+    div.innerHTML = '<div class="post-head"><div class="post-ava" style="background:#6a0dad">'+ava+'</div><div><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div></div><div class="post-text">'+escapeHtml(text)+'</div>'+media+'<div class="post-stats">'+likes+' Likes</div><div class="post-actions"><button onclick="like(this)">❤️ Like</button><button>💬 Comment</button><button>↗️ Share</button></div>';
+
+    if(firstLoad){
+      feed.appendChild(div);
+    } else {
+      // Nayi Post baghair Refresh ke sab se upar
+      feed.prepend(div);
+      if(p.uid === myUid || p.userId === myUid){
+        window.scrollTo({top:0, behavior:"smooth"});
+      } else {
+        document.getElementById("newPostBtn").style.display = "block";
+      }
+    }
+  });
+  firstLoad = false;
+  document.getElementById("loadMore").innerText = "You are all caught up! 💜";
 });
 
 auth.onAuthStateChanged((user)=>{
   if(!user) return;
+  myUid = user.uid;
   var username = localStorage.getItem("mulberry_username") || user.displayName || "M";
   var mini = document.getElementById("miniAvatar");
   if(user.photoURL){ mini.innerHTML = '<img src="'+user.photoURL+'">'; }
@@ -159,4 +151,4 @@ auth.onAuthStateChanged((user)=>{
 });
 </script>
 </body>
-</html>
+  </html>
