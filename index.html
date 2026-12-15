@@ -41,8 +41,6 @@ a{text-decoration:none;color:inherit}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
 .load-more{text-align:center;padding:20px;color:#65676b;font-size:14px}
-.empty{text-align:center;padding:40px 20px;color:#65676b}
-.new-post-btn{display:none;text-align:center;background:#6a0dad;color:#fff;padding:10px;margin:10px;border-radius:20px;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -57,10 +55,8 @@ a{text-decoration:none;color:inherit}
 <button class="create-input" onclick="window.location.href='create.html'">What's on your mind?</button>
 </div>
 
-<div class="new-post-btn" id="newPostBtn" onclick="location.reload()">⬆️ New Posts - Tap to Refresh</div>
-
 <div id="feed"></div>
-<div class="load-more" id="loadMore">Loading posts... ⏳</div>
+<div class="load-more" id="loadMore"></div>
 </div>
 
 <div class="bottom-nav">
@@ -99,28 +95,30 @@ let firstLoad = true;
 let myUid = "";
 let myPhoto = "";
 
+// Profile Pic - Har jagah se dhoondo - localStorage ke saare naam + users + profiles
+function getLocalPic(){
+  var keys = ["mulberry_photo","mulberry_profilePic","mulberry_profile_pic","profilePic","profile_pic","photoURL","photo","userPhoto","avatar","profilePhoto","mulberry_avatar","user_pic"];
+  for(var i=0;i<keys.length;i++){ var v = localStorage.getItem(keys[i]); if(v && v.startsWith("http") || v && v.startsWith("data:image")) return v; }
+  return "";
+}
 async function getUserPhoto(uid, fallback){
   if(fallback) return fallback;
   if(uid === myUid && myPhoto) return myPhoto;
+  // users collection
   try{
     var doc = await db.collection("users").doc(uid).get();
-    if(doc.exists){
-      var u = doc.data();
-      return u.photoURL || u.profilePic || u.photo || u.avatar || u.profilePhoto || "";
-    }
+    if(doc.exists){ var u = doc.data(); var p = u.photoURL || u.profilePic || u.photo || u.avatar || u.profilePhoto || u.image || u.pic || ""; if(p) return p; }
+  }catch(e){}
+  // profiles collection - agar users me nahi to profiles me
+  try{
+    var doc2 = await db.collection("profiles").doc(uid).get();
+    if(doc2.exists){ var u2 = doc2.data(); var p2 = u2.photoURL || u2.profilePic || u2.photo || u2.avatar || ""; if(p2) return p2; }
   }catch(e){}
   return "";
 }
 
 db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>{
-  if(snap.empty){
-    feed.innerHTML = '<div class="empty">Abhi koi Post nahi hai.<br>Pehlai Post tum banao! 💜</div>';
-    document.getElementById("loadMore").innerText = "";
-    return;
-  }
-  var emptyDiv = feed.querySelector(".empty");
-  if(emptyDiv) emptyDiv.remove();
-
+  if(snap.empty){ return; }
   snap.docChanges().forEach(async (change)=>{
     if(change.type !== "added") return;
     var id = change.doc.id;
@@ -129,14 +127,13 @@ db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>
     var p = change.doc.data();
     var name = p.username || p.userName || p.name || "User";
     var text = p.text || p.caption || p.content || p.description || "";
-    // OLD + NEW - Dono ka Media - Old wali media se, Nayi wali imageUrl/videoUrl se
     var img = p.imageUrl || p.image || p.mediaUrl || p.media || p.photoUrl || "";
     var video = p.videoUrl || p.video || (p.type==="video" ? (p.media || p.mediaUrl || "") : "") || "";
-    // Agar type photo hai aur video me kuch aa gaya to usko img bana do
     if(p.type==="photo" && video && !img){ img = video; video = ""; }
     var likes = p.likes || 0;
     var uid = p.uid || p.userId || p.authorId || "";
     var photo = p.userPhoto || p.photoURL || p.profilePic || p.avatar || p.userAvatar || "";
+    if(!photo && uid === myUid) photo = getLocalPic();
     photo = await getUserPhoto(uid, photo);
     var ava = photo ? '<img src="'+photo+'">' : name.charAt(0).toUpperCase();
     var media = "";
@@ -145,20 +142,10 @@ db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>
     var div = document.createElement("div");
     div.className = "post";
     div.innerHTML = '<div class="post-head"><div class="post-ava" style="background:#6a0dad">'+ava+'</div><div><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div></div><div class="post-text">'+escapeHtml(text)+'</div>'+media+'<div class="post-stats">'+likes+' Likes</div><div class="post-actions"><button onclick="like(this)">❤️ Like</button><button>💬 Comment</button><button>↗️ Share</button></div>';
-
-    if(firstLoad){
-      feed.appendChild(div);
-    } else {
-      feed.prepend(div);
-      if(uid === myUid){
-        window.scrollTo({top:0, behavior:"smooth"});
-      } else {
-        document.getElementById("newPostBtn").style.display = "block";
-      }
-    }
+    if(firstLoad){ feed.appendChild(div); }
+    else { feed.prepend(div); if(uid === myUid) window.scrollTo({top:0, behavior:"smooth"}); }
   });
   firstLoad = false;
-  document.getElementById("loadMore").innerText = "You are all caught up! 💜";
 });
 
 auth.onAuthStateChanged(async (user)=>{
@@ -166,11 +153,17 @@ auth.onAuthStateChanged(async (user)=>{
   myUid = user.uid;
   var username = localStorage.getItem("mulberry_username") || user.displayName || "M";
   var mini = document.getElementById("miniAvatar");
-  var savedPic = localStorage.getItem("mulberry_photo") || localStorage.getItem("mulberry_profilePic") || user.photoURL || "";
+  var savedPic = getLocalPic() || user.photoURL || "";
   if(!savedPic){
     try{
       var doc = await db.collection("users").doc(user.uid).get();
       if(doc.exists) savedPic = doc.data().photoURL || doc.data().profilePic || doc.data().photo || doc.data().avatar || doc.data().profilePhoto || "";
+    }catch(e){}
+  }
+  if(!savedPic){
+    try{
+      var doc2 = await db.collection("profiles").doc(user.uid).get();
+      if(doc2.exists) savedPic = doc2.data().photoURL || doc2.data().profilePic || doc2.data().photo || doc2.data().avatar || "";
     }catch(e){}
   }
   myPhoto = savedPic;
@@ -179,4 +172,4 @@ auth.onAuthStateChanged(async (user)=>{
 });
 </script>
 </body>
-</html>
+                                                </html>
