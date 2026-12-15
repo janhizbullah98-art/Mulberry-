@@ -230,7 +230,7 @@ function closeMenu(){
 }
 function showToast(msg){ alert(msg); }
   async function doLogout(){
-  if(!confirm("Log Out karna hai?")) return;
+  if(!confirm("Do You want to logout?")) return;
   try{ await auth.signOut(); }catch(e){}
   localStorage.removeItem('mulberry_username');
   localStorage.removeItem('mulberry_bio');
