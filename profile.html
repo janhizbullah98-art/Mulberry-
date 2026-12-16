@@ -234,6 +234,7 @@ function showToast(msg){ alert(msg); }
   try{ await auth.signOut(); }catch(e){}
   localStorage.removeItem('mulberry_username');
   localStorage.removeItem('mulberry_bio');
+    localStorage.removeItem('mulberry_photo');
   window.location.href = "login.html";
   }
   function shareProfile(){
