@@ -42,8 +42,6 @@ a{text-decoration:none;color:inherit}
 .fb-bar button.liked svg{fill:#e41e3f;stroke:#e41e3f}
 .fb-bar button.saved{color:#6a0dad}
 .fb-bar button.saved svg{fill:#6a0dad;stroke:#6a0dad}
-.fb-bar .blue-like{width:28px;height:28px;background:#1877f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.fb-bar .blue-like svg{width:16px;height:16px;fill:#fff;stroke:none}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:20}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -89,7 +87,7 @@ a{text-decoration:none;color:inherit}
 </div>
 <div class="toast" id="toast">Link copied</div>
 <div class="modal" id="commentModal"><div class="sheet" id="commentSheet"><div class="drag-handle" id="dragHandle"></div><div class="sheet-head">Comments <span onclick="closeComments()">✕</span></div><div class="c-list" id="commentList"></div><div class="c-input"><input id="commentInput" placeholder="Write a comment..."><button id="commentSendBtn" onclick="sendComment()">Post</button></div></div></div>
-  <script>
+<script>
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -206,12 +204,8 @@ function renderPost(id,p,prepend){
   var isLiked=myUid && likedBy.includes(myUid); var isSaved=myUid && savedBy.includes(myUid);
   var media=""; if(video) media='<video class="post-video" src="'+video+'" controls playsinline preload="metadata"></video>'; else if(img) media='<img class="post-img" loading="lazy" src="'+img+'">';
   var div=document.createElement("div"); div.className="post"; div.setAttribute("data-post",id);
-  div.innerHTML='<div class="post-head"><div class="post-ava" style="background:#6a0dad" data-ava="'+id+'">'+name.charAt(0).toUpperCase()+'</div><div><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div></div><div class="post-text">'+escapeHtml(text)+'</div>'+media+
-  '<div class="fb-bar"><div class="left-row">'+
-  '<button class="like-btn '+(isLiked?"liked":"")+'" data-count="'+likesCount+'" onclick="toggleLike(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg><span class="like-count">'+formatCount(likesCount)+'</span></button>'+
-  '<button onclick="openComments(\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>'+formatCount(commentsCount)+'</span></button>'+
-  '<button data-count="'+sharesCount+'" onclick="sharePost(this,\''+id+'\',\''+escapeHtml(text).replace(/\'/g,"")+'\')"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M20 7l-5-5-5 5"/><path d="M9 2v13"/></svg><span class="share-count">'+formatCount(sharesCount)+'</span></button>'+
-  '<button class="'+(isSaved?"saved":"")+'" onclick="toggleSave(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>'+
+  div.innerHTML='<div class="post-head"><div class="post-ava" style="background:#6a0dad" data-ava="'+id+'">'+name.charAt(0).toUpperCase()+'</div><div><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div></div><div class="post-text">'+escapeHtml(text)+'</div>'+media+'<div class="fb-bar"><div class="left-row">'+'<button class="like-btn '+(isLiked?"liked":"")+'" data-count="'+likesCount+'" onclick="toggleLike(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg><span class="like-count">'+formatCount(likesCount)+'</span></button>'+'<button onclick="openComments(\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>'+formatCount(commentsCount)+'</span></button>'+'<button data-count="'+sharesCount+'" onclick="sharePost(this,\''+id+'\',\''+escapeHtml(text).replace(/\'/g,"")+'\')"><svg viewBox="0 0 24 24"><path d="M4 10h11a5 5 0 0 1 0 10H9"/><path d="M15 15l5-5-5-5"/></svg><span class="share-count">'+formatCount(sharesCount)+'</span></button>'+'<button class="'+(isSaved?"saved":"")+'" onclick="toggleSave(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>'+'</div></div>';
+  if(prepend) feed.prepend(div); else feed.appendChild(div);
   getUserPhoto(uid,photo).then(function(ph){ if(ph){ var el=div.querySelector('[data-ava="'+id+'"]'); if(el) el.innerHTML='<img src="'+ph+'">'; } });
   return div;
 }
@@ -237,4 +231,4 @@ auth.onAuthStateChanged(async (user)=>{
 });
 </script>
 </body>
-  </html>
+</html>
