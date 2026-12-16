@@ -17,8 +17,10 @@ a{text-decoration:none;color:inherit}
 .logo{font-size:20px;font-weight:700;color:#6a0dad;display:flex;align-items:center;gap:6px}
 .logo span{color:#050505}
 .logo img{width:28px;height:28px;border-radius:8px}
-.top-icons{display:flex;gap:8px}
-.top-icons a,.top-icons button{width:32px;height:32px;background:#f0f2f5;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.top-icons{display:flex;gap:6px}
+.top-icons button{width:44px;height:40px;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:0}
+.top-icons button span{font-size:18px;line-height:1}
+.top-icons button small{font-size:9px;color:#65676b;font-weight:600}
 .create-box{display:flex;gap:8px;padding:8px 12px;border-bottom:6px solid #f0f2f5;align-items:center}
 .avatar-mini{width:32px;height:32px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;overflow:hidden;font-size:14px}
 .avatar-mini img{width:100%;height:100%;object-fit:cover}
@@ -32,15 +34,16 @@ a{text-decoration:none;color:inherit}
 .post-text{font-size:15px;line-height:1.5;margin-bottom:10px}
 .post-img{width:100%;border-radius:10px;object-fit:cover;display:block;max-height:380px}
 .post-video{width:100%;border-radius:10px;display:block;max-height:420px;background:#000}
-.post-stats{padding:8px 2px;color:#65676b;font-size:13px;display:flex;justify-content:space-between}
-.post-stats .right{display:flex;gap:10px}
-.fb-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 2px;border-top:1px solid #e4e6eb;margin-top:6px}
-.fb-bar button{border:none;background:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:13px;color:#65676b;font-weight:600;padding:4px}
-.fb-bar button svg{width:18px;height:18px;fill:none;stroke:#050505;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fb-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 6px 2px;border-top:1px solid #e4e6eb;margin-top:6px}
+.fb-bar .left-row{display:flex;gap:20px;align-items:center}
+.fb-bar button{border:none;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:15px;color:#65676b;font-weight:500;padding:4px}
+.fb-bar button svg{width:22px;height:22px;fill:none;stroke:#050505;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fb-bar button.liked{color:#e41e3f}
 .fb-bar button.liked svg{fill:#e41e3f;stroke:#e41e3f}
 .fb-bar button.saved{color:#6a0dad}
 .fb-bar button.saved svg{fill:#6a0dad;stroke:#6a0dad}
+.fb-bar .blue-like{width:28px;height:28px;background:#1877f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fb-bar .blue-like svg{width:16px;height:16px;fill:#fff;stroke:none}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:20}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -59,15 +62,21 @@ a{text-decoration:none;color:inherit}
 .c-ava img{width:100%;height:100%;object-fit:cover}
 .c-bubble{background:#f0f2f5;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4}
 .c-bubble b{font-size:13px}
+.c-wrap{position:relative;flex:1}
+.c-actions{display:none;gap:6px;margin-top:6px}
+.c-actions.show{display:flex}
+.c-actions button{border:none;background:#fff;border:1px solid #ccd0d5;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer}
+.c-actions button.del{color:#e41e3f;border-color:#e41e3f}
+.c-edit-input{width:100%;background:#fff;border:1px solid #6a0dad;padding:6px 8px;border-radius:8px;outline:none;font-size:13px}
 .c-input{display:flex;gap:8px;padding:10px;border-top:1px solid #e4e6eb}
 .c-input input{flex:1;background:#f0f2f5;border:none;padding:10px 12px;border-radius:20px;outline:none}
 .c-input button{border:none;background:#6a0dad;color:#fff;padding:0 14px;border-radius:20px;font-weight:700;cursor:pointer}
-.c-input button:disabled{opacity:.5;cursor:not-allowed}
+.c-input button:disabled{opacity:.5}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="topbar"><div class="logo"><img src="logo.png"> Mulberry<span>.</span></div><div class="top-icons"><button onclick="window.location.href='search.html'">🔍</button><a href="profile.html">👤</a></div></div>
+<div class="topbar"><div class="logo"><img src="logo.png"> Mulberry<span>.</span></div><div class="top-icons"><button onclick="window.location.href='search.html'"><span>🔍</span><small>Search</small></button><button onclick="window.location.href='chat.html'"><span>💬</span><small>Chat</small></button></div></div>
 <div class="create-box"><div class="avatar-mini" id="miniAvatar">M</div><button class="create-input" onclick="window.location.href='create.html'">What's on your mind?</button></div>
 <div id="feed"></div><div class="load-more" id="loadMore"></div>
 </div>
@@ -80,139 +89,3 @@ a{text-decoration:none;color:inherit}
 </div>
 <div class="toast" id="toast">Link copied</div>
 <div class="modal" id="commentModal"><div class="sheet" id="commentSheet"><div class="drag-handle" id="dragHandle"></div><div class="sheet-head">Comments <span onclick="closeComments()">✕</span></div><div class="c-list" id="commentList"></div><div class="c-input"><input id="commentInput" placeholder="Write a comment..."><button id="commentSendBtn" onclick="sendComment()">Post</button></div></div></div>
-<script>
-const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-function formatCount(n){ n=Number(n)||0; if(n<1000) return String(n); var v=(n/1000).toFixed(1); if(v.endsWith(".0")) v=v.slice(0,-2); if(n<1000000) return v+"k"; var m=(n/1000000).toFixed(1); if(m.endsWith(".0")) m=m.slice(0,-2); return m+"M"; }
-function escapeHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-function timeAgo(ts){ if(!ts) return "Just now"; var d=null; if(ts.toDate) d=ts.toDate(); else if(typeof ts==="number") d=new Date(ts); else d=new Date(ts); var diff=Math.floor((Date.now()-d.getTime())/1000); if(diff<60) return "Just now"; if(diff<3600) return Math.floor(diff/60)+" min ago"; if(diff<86400) return Math.floor(diff/3600)+" hrs ago"; return d.toLocaleDateString(); }
-const feed=document.getElementById("feed"); const seenIds=new Set(); let firstLoad=true; let myUid=""; let myPhoto=""; let myName="User"; let currentPostId=""; let feedStarted=false; let isSendingComment=false;
-function getLocalPic(){ var keys=["mulberry_photo","mulberry_profilePic","mulberry_profile_pic","profilePic","profile_pic","photoURL","photo","userPhoto","avatar","profilePhoto","mulberry_avatar","user_pic"]; for(var i=0;i<keys.length;i++){ var v=localStorage.getItem(keys[i]); if(v && (v.startsWith("http")||v.startsWith("data:image"))) return v; } return ""; }
-async function getUserPhoto(uid,fallback){ if(fallback) return fallback; if(uid===myUid && myPhoto) return myPhoto; try{ var doc=await db.collection("users").doc(uid).get(); if(doc.exists){ var u=doc.data(); var p=u.photoURL||u.profilePic||u.photo||u.avatar||u.profilePhoto||""; if(p) return p; } }catch(e){} return ""; }
-function showToast(m){ var t=document.getElementById("toast"); t.innerText=m; t.style.display="block"; setTimeout(()=>{t.style.display="none"},2000); }
-async function toggleLike(btn,postId){
-  if(!myUid){ showToast("Login first"); return; }
-  var ref=db.collection("posts").doc(postId);
-  var isLiked=btn.classList.contains("liked");
-  btn.classList.toggle("liked");
-  var labelEl=btn.querySelector(".like-label"); if(labelEl) labelEl.innerText = btn.classList.contains("liked") ? "Liked" : "Like";
-  try{
-    if(isLiked){ await ref.update({ likedBy: firebase.firestore.FieldValue.arrayRemove(myUid), likesCount: firebase.firestore.FieldValue.increment(-1) }); }
-    else{ await ref.update({ likedBy: firebase.firestore.FieldValue.arrayUnion(myUid), likesCount: firebase.firestore.FieldValue.increment(1) }); }
-  }catch(e){ btn.classList.toggle("liked"); if(labelEl) labelEl.innerText = btn.classList.contains("liked")?"Liked":"Like"; showToast("Try again"); }
-}
-async function toggleSave(btn,postId){
-  if(!myUid){ showToast("Login first"); return; }
-  var isSaved=btn.classList.contains("saved");
-  btn.classList.toggle("saved");
-  try{
-    var userRef=db.collection("users").doc(myUid);
-    if(isSaved){ await userRef.update({ savedPosts: firebase.firestore.FieldValue.arrayRemove(postId) }); await db.collection("posts").doc(postId).update({ savedBy: firebase.firestore.FieldValue.arrayRemove(myUid) }); showToast("Removed from Saved"); }
-    else{ await userRef.set({ savedPosts: firebase.firestore.FieldValue.arrayUnion(postId) },{merge:true}); await db.collection("posts").doc(postId).update({ savedBy: firebase.firestore.FieldValue.arrayUnion(myUid) }); showToast("Saved to Profile"); }
-  }catch(e){ btn.classList.toggle("saved"); showToast("Try again"); }
-}
-async function sharePost(btn,postId,text){
-  var url=location.origin+location.pathname.replace("index.html","")+"post.html?id="+postId;
-  if(location.protocol==="file:") url="https://mulberry-a0bfd.web.app/post.html?id="+postId;
-  try{ await db.collection("posts").doc(postId).update({ sharesCount: firebase.firestore.FieldValue.increment(1) }); }catch(e){}
-  if(navigator.share){ try{ await navigator.share({title:"Mulberry",text:(text||"Check this post")+ " "+url,url:url}); return; }catch(e){} }
-  try{ await navigator.clipboard.writeText(url); showToast("Link copied"); }catch(e){ prompt("Copy link:",url); }
-}
-let startY=0, currentY=0, isDragging=false;
-function openComments(postId){
-  currentPostId=postId;
-  document.getElementById("commentModal").classList.add("open");
-  history.pushState({comment:true}, "");
-  loadComments(postId);
-}
-function closeComments(){
-  var m=document.getElementById("commentModal");
-  if(!m.classList.contains("open")) return;
-  m.classList.remove("open");
-  document.getElementById("commentSheet").style.transform="";
-  if(history.state && history.state.comment) history.back();
-}
-window.addEventListener("popstate", function(){
-  var m=document.getElementById("commentModal");
-  if(m.classList.contains("open")){ m.classList.remove("open"); document.getElementById("commentSheet").style.transform=""; }
-});
-var sheet=document.getElementById("commentSheet");
-var handle=document.getElementById("dragHandle");
-if(handle){
-  handle.addEventListener("touchstart", function(e){ startY=e.touches[0].clientY; isDragging=true; });
-  handle.addEventListener("touchmove", function(e){ if(!isDragging) return; currentY=e.touches[0].clientY-startY; if(currentY>0) sheet.style.transform="translateY("+currentY+"px)"; });
-  handle.addEventListener("touchend", function(){ isDragging=false; if(currentY>100) closeComments(); else sheet.style.transform=""; currentY=0; });
-}
-document.getElementById("commentModal").addEventListener("click", function(e){ if(e.target.id==="commentModal") closeComments(); });
-async function loadComments(postId){
-  var list=document.getElementById("commentList"); list.innerHTML="Loading...";
-  var snap=await db.collection("posts").doc(postId).collection("comments").orderBy("createdAt","asc").get();
-  if(snap.empty){ list.innerHTML="<div style='text-align:center;color:#65676b;font-size:13px;padding:20px'>No comments yet. Be the first!</div>"; return; }
-  list.innerHTML=""; snap.forEach(function(d){ var c=d.data(); var ava=c.photo?'<img src="'+c.photo+'">':escapeHtml((c.username||"U").charAt(0).toUpperCase()); var div=document.createElement("div"); div.className="c-item"; div.innerHTML='<div class="c-ava">'+ava+'</div><div class="c-bubble"><b>'+escapeHtml(c.username||"User")+'</b><br>'+escapeHtml(c.text||"")+'</div>'; list.appendChild(div); });
-}
-async function sendComment(){
-  if(isSendingComment) return;
-  var inp=document.getElementById("commentInput");
-  var btn=document.getElementById("commentSendBtn");
-  var txt=inp.value.trim();
-  if(!txt || !currentPostId) return;
-  if(!myUid){ showToast("Login first"); return; }
-  isSendingComment=true;
-  btn.disabled=true; btn.innerText="Posting...";
-  try{
-    await db.collection("posts").doc(currentPostId).collection("comments").add({text:txt,uid:myUid,username:myName,photo:myPhoto||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    await db.collection("posts").doc(currentPostId).update({commentsCount:firebase.firestore.FieldValue.increment(1)});
-    inp.value="";
-    loadComments(currentPostId);
-  }catch(e){ showToast("Try again"); }
-  finally{ isSendingComment=false; btn.disabled=false; btn.innerText="Post"; }
-}
-function renderPost(id,p,prepend){
-  var name=p.username||p.userName||p.name||"User"; var text=p.text||p.caption||p.content||p.description||"";
-  var img=p.imageUrl||p.image||p.mediaUrl||p.media||p.photoUrl||""; var video=p.videoUrl||p.video||(p.type==="video"?(p.media||p.mediaUrl||""):"")||""; if(p.type==="photo"&&video&&!img){ img=video; video=""; }
-  var likedBy=p.likedBy||[]; var likesCount=(p.likesCount!==undefined)?p.likesCount:(Array.isArray(p.likes)?p.likes.length:(typeof p.likes==="number"?p.likes:likedBy.length));
-  var commentsCount=p.commentsCount||0; var sharesCount=p.sharesCount||0; var savedBy=p.savedBy||[];
-  var uid=p.uid||p.userId||p.authorId||""; var photo=p.userPhoto||p.photoURL||p.profilePic||p.avatar||p.userAvatar||"";
-  var isLiked=myUid && likedBy.includes(myUid); var isSaved=myUid && savedBy.includes(myUid);
-  var media=""; if(video) media='<video class="post-video" src="'+video+'" controls playsinline preload="metadata"></video>'; else if(img) media='<img class="post-img" loading="lazy" src="'+img+'">';
-  var div=document.createElement("div"); div.className="post"; div.setAttribute("data-post",id);
-  div.innerHTML='<div class="post-head"><div class="post-ava" style="background:#6a0dad" data-ava="'+id+'">'+name.charAt(0).toUpperCase()+'</div><div><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div></div><div class="post-text">'+escapeHtml(text)+'</div>'+media+
-  '<div class="post-stats"><span class="left stats-like">❤️ '+formatCount(likesCount)+' Likes</span><span class="right"><span class="stats-comment">'+formatCount(commentsCount)+' Comments</span><span class="stats-share">'+formatCount(sharesCount)+' Shares</span></span></div>'+
-  '<div class="fb-bar">'+
-  '<button class="like-btn '+(isLiked?"liked":"")+'" data-count="'+likesCount+'" onclick="toggleLike(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="like-label">'+(isLiked?"Liked":"Like")+'</span></button>'+
-  '<button onclick="openComments(\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>Comment</span></button>'+
-  '<button data-count="'+sharesCount+'" onclick="sharePost(this,\''+id+'\',\''+escapeHtml(text).replace(/\'/g,"")+'\')"><svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/><path d="M13 8l4 4-4 4"/></svg><span>Share</span></button>'+
-  '<button class="'+(isSaved?"saved":"")+'" onclick="toggleSave(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>'+
-  '</div>';
-  if(prepend) feed.prepend(div); else feed.appendChild(div);
-  getUserPhoto(uid,photo).then(function(ph){ if(ph){ var el=div.querySelector('[data-ava="'+id+'"]'); if(el) el.innerHTML='<img src="'+ph+'">'; } });
-  return div;
-}
-function updatePost(id,p){
-  var el=document.querySelector('[data-post="'+id+'"]'); if(!el) return;
-  var likedBy=p.likedBy||[]; var likesCount=(p.likesCount!==undefined)?p.likesCount:(Array.isArray(p.likes)?p.likes.length:(typeof p.likes==="number"?p.likes:likedBy.length));
-  var commentsCount=p.commentsCount||0; var sharesCount=p.sharesCount||0;
-  var lEl=el.querySelector(".stats-like"); if(lEl) lEl.innerText="❤️ "+formatCount(likesCount)+" Likes";
-  var cEl=el.querySelector(".stats-comment"); if(cEl) cEl.innerText=formatCount(commentsCount)+" Comments";
-  var sEl=el.querySelector(".stats-share"); if(sEl) sEl.innerText=formatCount(sharesCount)+" Shares";
-  var btn=el.querySelector(".like-btn"); if(btn){ var isLiked=myUid && likedBy.includes(myUid); btn.classList.toggle("liked",!!isLiked); var ll=btn.querySelector(".like-label"); if(ll) ll.innerText=isLiked?"Liked":"Like"; }
-  var saveBtn=el.querySelector(".fb-bar button:last-child"); if(saveBtn){ var isSaved=myUid && (p.savedBy||[]).includes(myUid); saveBtn.classList.toggle("saved",!!isSaved); }
-}
-function startFeed(){
-  if(feedStarted) return; feedStarted=true;
-  db.collection("posts").orderBy("createdAt","desc").limit(50).onSnapshot((snap)=>{
-    if(snap.empty) return;
-    snap.docChanges().forEach((change)=>{ var id=change.doc.id; var p=change.doc.data(); if(change.type==="added"){ if(seenIds.has(id)) return; seenIds.add(id); renderPost(id,p,!firstLoad); } if(change.type==="modified"){ updatePost(id,p); } });
-    firstLoad=false;
-  });
-}
-auth.onAuthStateChanged(async (user)=>{
-  if(user){ myUid=user.uid; myName=localStorage.getItem("mulberry_username")||user.displayName||"M"; var savedPic=getLocalPic()||user.photoURL||""; if(!savedPic){ try{ var doc=await db.collection("users").doc(user.uid).get(); if(doc.exists) savedPic=doc.data().photoURL||doc.data().profilePic||doc.data().photo||""; }catch(e){} } myPhoto=savedPic; var mini=document.getElementById("miniAvatar"); if(savedPic) mini.innerHTML='<img src="'+savedPic+'">'; else mini.innerText=myName.charAt(0).toUpperCase(); }
-  startFeed();
-});
-</script>
-</body>
-                                                                                                                                                                                                                                                                                                                                                                                            </html>
