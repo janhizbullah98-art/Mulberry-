@@ -170,6 +170,10 @@ auth.onAuthStateChanged(async (user)=>{
   else avatar.innerText = username.charAt(0).toUpperCase();
   var doc2 = await db.collection("users").doc(user.uid).get();
   if(doc2.exists && doc2.data().bio) document.getElementById("bio").innerText = doc2.data().bio;
+ if(doc2.exists && (doc2.data().photoURL || doc2.data().profilePic || doc2.data().photo)){
+  savedPhoto = doc2.data().photoURL || doc2.data().profilePic || doc2.data().photo || "";
+  if(savedPhoto) localStorage.setItem("mulberry_photo", savedPhoto);
+ }
   var savedPhoto = localStorage.getItem("mulberry_photo");
   if(savedPhoto) avatar.innerHTML = '<img src="'+savedPhoto+'">';
   var savedBio = localStorage.getItem("mulberry_bio");
