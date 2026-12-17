@@ -46,6 +46,23 @@ a{text-decoration:none;color:inherit}
 .viewer-media{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .viewer-media img,.viewer-media video{max-width:100%;max-height:100%;object-fit:contain}
 .viewer-cap{padding:14px;color:#fff;font-size:14px;line-height:1.4;background:#111}
+.viewer-actions{display:flex;gap:18px;padding:12px 14px;background:#111;color:#fff;align-items:center}
+.viewer-actions button{background:none;border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.viewer-actions button.liked{color:#ff3b5c}
+.list-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:99}
+.list-modal.open{display:flex}
+.list-sheet{background:#fff;width:100%;max-width:420px;max-height:80vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.list-head{padding:14px;text-align:center;font-weight:700;border-bottom:1px solid #eee;position:relative}
+.list-head span{position:absolute;right:14px;top:12px;cursor:pointer}
+.list-body{overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:12px}
+.urow{display:flex;gap:10px;align-items:center;cursor:pointer}
+.urow .num{font-weight:700;color:#65676b;width:22px;font-size:13px}
+.urow .uava{width:38px;height:38px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
+.urow .uava img{width:100%;height:100%;object-fit:cover}
+.urow b{font-size:14px}.urow small{color:#65676b;font-size:12px;display:block}
+.cbox{display:flex;gap:8px;padding:10px;background:#111}
+.cbox input{flex:1;background:#222;border:none;color:#fff;padding:10px;border-radius:20px;outline:none}
+.cbox button{border:none;background:#6a0dad;color:#fff;padding:0 14px;border-radius:20px;font-weight:700}
 </style>
 </head>
 <body>
@@ -58,9 +75,9 @@ a{text-decoration:none;color:inherit}
 <div class="username" id="username">Loading...</div>
 <div class="bio" id="bio">Welcome to Mulberry</div>
 <div class="stats">
-<button class="stat-btn" onclick="showToast('Friends - Coming Soon')"><b id="friendsCount">0</b><span>Friends</span></button>
-<button class="stat-btn" onclick="showToast('Followers - Coming Soon')"><b id="followersCount">0</b><span>Followers</span></button>
-<button class="stat-btn" onclick="showToast('Following - Coming Soon')"><b id="followingCount">0</b><span>Following</span></button>
+<button class="stat-btn" onclick="openMyList('friends')"><b id="friendsCount">0</b><span>Friends</span></button>
+<button class="stat-btn" onclick="openMyList('followers')"><b id="followersCount">0</b><span>Followers</span></button>
+<button class="stat-btn" onclick="openMyList('following')"><b id="followingCount">0</b><span>Following</span></button>
 </div>
 </div>
 <div class="tabs">
@@ -77,7 +94,8 @@ a{text-decoration:none;color:inherit}
 <div class="empty-text" id="empty-reels" style="display:none">No reels yet. Tap + to create!</div>
 </div>
 <div id="section-saved" style="display:none">
-<div class="empty-text">Nothing saved yet</div>
+<div class="grid" id="grid-saved"></div>
+<div class="empty-text" id="empty-saved">Nothing saved yet</div>
 </div>
 </div>
 <div class="bottom-nav">
@@ -91,302 +109,141 @@ a{text-decoration:none;color:inherit}
 <div class="viewer-top"><b id="viewerUser">@user</b><button onclick="closeViewer()">✕</button></div>
 <div class="viewer-media" id="viewerMedia"></div>
 <div class="viewer-cap" id="viewerCap"></div>
+<div class="viewer-actions" id="viewerActions"></div>
+<div id="viewerComments" style="background:#111;color:#fff;padding:0 14px 10px;max-height:180px;overflow:auto"></div>
+<div class="cbox"><input id="viewerCommentInput" placeholder="Write a comment..."><button onclick="sendViewerComment()">Post</button></div>
 </div>
+<div class="list-modal" id="listModal"><div class="list-sheet"><div class="list-head"><span id="listTitle">Following</span><span onclick="closeMyList()">✕</span></div><div class="list-body" id="listBody"></div></div></div>
 <div id="menuOverlay" onclick="closeMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:50"></div>
 <div id="sideMenu" style="position:fixed;top:0;right:-75%;width:75%;max-width:300px;height:100%;background:#fff;z-index:60;transition:right 0.3s ease;box-shadow:-5px 0 20px rgba(0,0,0,0.2);padding:20px 0;overflow-y:auto">
-<div style="padding:0 20px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee">
-<b style="font-size:16px">Menu</b>
-<button onclick="closeMenu()" style="background:#f0f0f0;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer">X</button>
-</div>
-<button onclick="openEditProfile()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-<span style="width:40px;height:40px;background:#f2f2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-</span>
-<span><b style="font-size:15px;display:block;color:#111">Edit Profile</b><span style="font-size:12px;color:#888">Change Name, Bio, Photo</span></span>
-</button>
-<button onclick="location.href='settings.html'" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-<span style="width:40px;height:40px;background:#ece9ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="#6a0dad"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96a7.007 7.007 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.007 7.007 0 0 0-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.14.24.42.34.66.22l2.39-.96c.5.38 1.04.69 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.25 1.12-.56 1.62-.94l2.39.96c.24.1.52 0 .66-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
-</span>
-<span><b style="font-size:15px;display:block;color:#111">Settings</b><span style="font-size:12px;color:#888">Professional Account</span></span>
-</button>
-<button onclick="shareProfile()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-<span style="width:40px;height:40px;background:#e8f4ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-</span>
-<span><b style="font-size:15px;display:block;color:#111">Share Profile</b><span style="font-size:12px;color:#888">Send Link To Friends</span></span>
-<span style="margin-left:auto;color:#999;font-size:18px">></span>
-</button>
+<div style="padding:0 20px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee"><b style="font-size:16px">Menu</b><button onclick="closeMenu()" style="background:#f0f0f0;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer">X</button></div>
+<button onclick="openEditProfile()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer"><span><b style="font-size:15px;display:block">Edit Profile</b><span style="font-size:12px;color:#888">Change Name, Bio, Photo</span></span></button>
+<button onclick="location.href='settings.html'" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer"><span><b style="font-size:15px;display:block">Settings</b><span style="font-size:12px;color:#888">Professional Account</span></span></button>
+<button onclick="shareProfile()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer"><span><b style="font-size:15px;display:block">Share Profile</b><span style="font-size:12px;color:#888">Send Link To Friends</span></span><span style="margin-left:auto;color:#999">></span></button>
 <div style="height:1px;background:#eee;margin:12px 20px"></div>
-<button onclick="doLogout()"style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer">
-<span style="width:40px;height:40px;background:#ffeef0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="#e11d48"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-</span>
-<span><b style="font-size:15px;display:block;color:#e11d48">Log Out</b><span style="font-size:12px;color:#888">Sign Out From Account</span></span>
-</button>
+<button onclick="doLogout()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer"><span><b style="font-size:15px;display:block;color:#e11d48">Log Out</b><span style="font-size:12px;color:#888">Sign Out</span></span></button>
 </div>
+
 <script>
-(function(){
-  var savedName = localStorage.getItem("mulberry_username");
-  if(savedName) document.getElementById("username").innerText = "@" + savedName;
-  var savedBio = localStorage.getItem("mulberry_bio");
-  if(savedBio) document.getElementById("bio").innerText = savedBio;
-  var savedPhoto = localStorage.getItem("mulberry_photo");
-  if(savedPhoto) document.getElementById("avatar").innerHTML = '<img src="'+savedPhoto+'">';
-})();
+(function(){ var n=localStorage.getItem("mulberry_username"); if(n) document.getElementById("username").innerText="@"+n; var b=localStorage.getItem("mulberry_bio"); if(b) document.getElementById("bio").innerText=b; var p=localStorage.getItem("mulberry_photo"); if(p) document.getElementById("avatar").innerHTML='<img src="'+p+'">'; })();
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(); const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-let allPosts = [];
-async function askUsername(user){
-  while(true){
-    var u = prompt("Choose your Username:", "");
-    if(!u) continue; u = u.trim();
-    if(u.length < 3){ alert("Minimum 3 letters"); continue; }
-    if(u.includes(" ")){ alert("No spaces allowed"); continue; }
-    var check = await db.collection("usernames").doc(u.toLowerCase()).get();
-    if(check.exists){ alert("This username is already taken!"); continue; }
-    await db.collection("usernames").doc(u.toLowerCase()).set({uid:user.uid, username:u, email:user.email});
-    await db.collection("users").doc(user.uid).set({username:u, email:user.email}, {merge:true});
-    await user.updateProfile({displayName:u});
-    localStorage.setItem("mulberry_username", u);
-    return u;
+let allPosts=[]; let myUid=""; let myData=null; let curViewerIdx=-1; let curViewerPost=null; let curViewerId="";
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+async function askUsername(user){ while(true){ var u=prompt("Choose your Username:",""); if(!u) continue; u=u.trim(); if(u.length<3){alert("Minimum 3 letters");continue;} if(u.includes(" ")){alert("No spaces allowed");continue;} var check=await db.collection("usernames").doc(u.toLowerCase()).get(); if(check.exists){alert("This username is already taken!");continue;} await db.collection("usernames").doc(u.toLowerCase()).set({uid:user.uid,username:u,email:user.email}); await db.collection("users").doc(user.uid).set({username:u,email:user.email},{merge:true}); await user.updateProfile({displayName:u}); localStorage.setItem("mulberry_username",u); return u; } }
+// === LIST WALA HISSA - NUMBER + BUTTON + CLICKABLE ===
+async function openMyList(type){
+  if(!myUid) return;
+  document.getElementById("listTitle").innerText=type.charAt(0).toUpperCase()+type.slice(1);
+  let body=document.getElementById("listBody"); body.innerHTML="Loading..."; document.getElementById("listModal").classList.add("open");
+  let ids=(myData&&myData[type])||[]; if(!ids.length){ body.innerHTML="<div style='text-align:center;color:#65676b;padding:20px'>No "+type+" yet</div>"; return; }
+  body.innerHTML="";
+  for(let i=0;i<ids.length;i++){
+    let uid=ids[i]; let name="User"; let pic="";
+    try{ let d=await db.collection("users").doc(uid).get(); if(d.exists){ let u=d.data(); name=u.username||u.name||"User"; pic=u.photoURL||u.profilePic||u.photo||""; } }catch(e){}
+    let row=document.createElement("div"); row.className="urow";
+    let btnHtml=""; let btnAction="";
+    let isFollowing=(myData.following||[]).includes(uid); let isFriend=(myData.friends||[]).includes(uid); let isSent=(myData.sentRequests||[]).includes(uid);
+    if(type==="following"){ btnHtml='<button style="border:none;background:#e4e6eb;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();unfollowFromList(\''+uid+'\',this)">Unfollow</button>'; }
+    else if(type==="friends"){ btnHtml='<button style="border:none;background:#e4e6eb;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();unfriendFromList(\''+uid+'\',this)">Unfriend</button>'; }
+    else if(type==="followers"){ if(isFriend){} else if(isFollowing){ btnHtml='<button style="border:none;background:#e4e6eb;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();unfollowFromList(\''+uid+'\',this)">Following</button>'; } else { btnHtml='<button style="border:none;background:#6a0dad;color:#fff;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();followBackFromList(\''+uid+'\',this)">Follow Back</button>'; } }
+    row.innerHTML='<span class="num">'+(i+1)+'.</span><div class="uava">'+(pic?'<img src="'+pic+'">':esc(name.charAt(0).toUpperCase()))+'</div><div style="flex:1" onclick="goToUser(\''+uid+'\')"><b>'+esc(name)+'</b><small>'+type+'</small></div>'+btnHtml;
+    row.querySelector(".uava").onclick=()=>goToUser(uid);
+    body.appendChild(row);
   }
+}
+function closeMyList(){ document.getElementById("listModal").classList.remove("open"); }
+function goToUser(uid){ if(uid===myUid) { closeMyList(); return; } location.href="user-profile.html?id="+uid; }
+async function unfollowFromList(uid,btn){
+  if(!confirm("Do you want to unfollow?")) return;
+  await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayRemove(uid)});
+  await db.collection("users").doc(uid).update({followers:firebase.firestore.FieldValue.arrayRemove(myUid)});
+  btn.innerText="Follow"; btn.style.background="#6a0dad"; btn.style.color="#fff";
+  btn.onclick=function(e){ e.stopPropagation(); followBackFromList(uid,btn); };
+}
+async function followBackFromList(uid,btn){
+  await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayUnion(uid)});
+  await db.collection("users").doc(uid).update({followers:firebase.firestore.FieldValue.arrayUnion(myUid)});
+  btn.innerText="Following"; btn.style.background="#e4e6eb"; btn.style.color="#000";
+  btn.onclick=function(e){ e.stopPropagation(); unfollowFromList(uid,btn); };
+}
+async function unfriendFromList(uid,btn){
+  if(!confirm("Do you want to unfriend?")) return;
+  await db.collection("users").doc(myUid).update({friends:firebase.firestore.FieldValue.arrayRemove(uid)});
+  await db.collection("users").doc(uid).update({friends:firebase.firestore.FieldValue.arrayRemove(myUid)});
+  btn.innerText="Add Friend"; btn.style.background="#6a0dad"; btn.style.color="#fff";
+  btn.onclick=function(e){ e.stopPropagation(); addFriendFromList(uid,btn); };
+}
+async function addFriendFromList(uid,btn){
+  await db.collection("users").doc(uid).update({friendRequests:firebase.firestore.FieldValue.arrayUnion(myUid)});
+  await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayUnion(uid)});
+  btn.innerText="Cancel Request"; btn.style.background="#e4e6eb"; btn.style.color="#000";
+  btn.onclick=function(e){ e.stopPropagation(); cancelReqFromList(uid,btn); };
+}
+async function cancelReqFromList(uid,btn){
+  await db.collection("users").doc(uid).update({friendRequests:firebase.firestore.FieldValue.arrayRemove(myUid)});
+  await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayRemove(uid)});
+  btn.innerText="Add Friend"; btn.style.background="#6a0dad"; btn.style.color="#fff";
+  btn.onclick=function(e){ e.stopPropagation(); addFriendFromList(uid,btn); };
 }
 auth.onAuthStateChanged(async (user)=>{
   if(!user){ window.location.href="login.html"; return; }
-  var username = localStorage.getItem("mulberry_username") || "";
-  if(!username || username==="Mulberry" || username==="Mulberry User"){
-    var doc = await db.collection("users").doc(user.uid).get();
-    if(doc.exists && doc.data().username && doc.data().username!=="Mulberry") username = doc.data().username;
-    else if(user.displayName && user.displayName!=="Mulberry") username = user.displayName;
-    else username = await askUsername(user);
-    localStorage.setItem("mulberry_username", username);
-  }
-  document.getElementById("username").innerText = "@" + username;
-  var avatar = document.getElementById("avatar");
-  if(user.photoURL) avatar.innerHTML = '<img src="'+user.photoURL+'">';
-  else avatar.innerText = username.charAt(0).toUpperCase();
-  var doc2 = await db.collection("users").doc(user.uid).get();
-  if(doc2.exists && doc2.data().bio) document.getElementById("bio").innerText = doc2.data().bio;
- if(doc2.exists && (doc2.data().photoURL || doc2.data().profilePic || doc2.data().photo)){
-  savedPhoto = doc2.data().photoURL || doc2.data().profilePic || doc2.data().photo || "";
-  if(savedPhoto) localStorage.setItem("mulberry_photo", savedPhoto);
- }
-  var savedPhoto = localStorage.getItem("mulberry_photo");
-  if(savedPhoto) avatar.innerHTML = '<img src="'+savedPhoto+'">';
-  var savedBio = localStorage.getItem("mulberry_bio");
-  if(savedBio) document.getElementById("bio").innerText = savedBio;
-  var savedName = localStorage.getItem("mulberry_username");
-  if(savedName) document.getElementById("username").innerText = "@" + savedName;
-  db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{
-    allPosts = [];
-    snap.forEach(doc=>{ allPosts.push(doc.data()); });
-    allPosts.reverse();
-    renderGrids();
-  }, err=>{ console.log(err); });
+  myUid=user.uid;
+  var username=localStorage.getItem("mulberry_username")||"";
+  if(!username||username==="Mulberry"||username==="Mulberry User"){ var doc=await db.collection("users").doc(user.uid).get(); if(doc.exists&&doc.data().username&&doc.data().username!=="Mulberry") username=doc.data().username; else if(user.displayName&&user.displayName!=="Mulberry") username=user.displayName; else username=await askUsername(user); localStorage.setItem("mulberry_username",username); }
+  document.getElementById("username").innerText="@"+username;
+  var avatar=document.getElementById("avatar"); if(user.photoURL) avatar.innerHTML='<img src="'+user.photoURL+'">'; else avatar.innerText=username.charAt(0).toUpperCase();
+  var doc2=await db.collection("users").doc(user.uid).get(); if(doc2.exists&&doc2.data().bio) document.getElementById("bio").innerText=doc2.data().bio;
+  if(doc2.exists&&(doc2.data().photoURL||doc2.data().profilePic||doc2.data().photo)){ var sp=doc2.data().photoURL||doc2.data().profilePic||doc2.data().photo||""; if(sp) localStorage.setItem("mulberry_photo",sp); }
+  var savedPhoto=localStorage.getItem("mulberry_photo"); if(savedPhoto) avatar.innerHTML='<img src="'+savedPhoto+'">';
+  var savedBio=localStorage.getItem("mulberry_bio"); if(savedBio) document.getElementById("bio").innerText=savedBio;
+  // LIVE NUMBER - Follow / Unfollow karte hi number barhega / kam hoga
+  db.collection("users").doc(user.uid).onSnapshot(s=>{ if(!s.exists) return; myData=s.data(); document.getElementById("friendsCount").innerText=(myData.friends||[]).length; document.getElementById("followersCount").innerText=(myData.followers||[]).length; document.getElementById("followingCount").innerText=(myData.following||[]).length; });
+  db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{ allPosts=[]; snap.forEach(doc=>{ let d=doc.data(); d._id=doc.id; allPosts.push(d); }); allPosts.reverse(); renderGrids(); loadSaved(); });
 });
 function renderGrids(){
-  let photos = allPosts.filter(p=>p.type==="photo" || !p.type);
-  let videos = allPosts.filter(p=>p.type==="video" || p.type==="reel");
-  let html = '<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
-  photos.forEach((p,i)=>{
-    let idx = allPosts.indexOf(p);
-    html += '<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+p.media+'"></div>';
-  });
-  document.getElementById("grid-posts").innerHTML = html;
-  document.getElementById("empty-posts").style.display = photos.length===0 ? "block" : "none";
-  let rhtml = '<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
-  videos.forEach(p=>{
-    let idx = allPosts.indexOf(p);
-    rhtml += '<div class="grid-item" onclick="openViewer('+idx+')"><video src="'+p.media+'" muted></video><span class="video-badge">Reel</span></div>';
-  });
-  document.getElementById("grid-reels").innerHTML = rhtml;
-  document.getElementById("empty-reels").style.display = videos.length===0 ? "block" : "none";
+  let photos=allPosts.filter(p=>p.type==="photo"||!p.type); let videos=allPosts.filter(p=>p.type==="video"||p.type==="reel");
+  let html='<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
+  photos.forEach((p,i)=>{ let idx=allPosts.indexOf(p); html+='<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+(p.media||p.imageUrl||p.image||"")+'"></div>'; });
+  document.getElementById("grid-posts").innerHTML=html; document.getElementById("empty-posts").style.display=photos.length===0?"block":"none";
+  let rhtml='<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
+  videos.forEach(p=>{ let idx=allPosts.indexOf(p); rhtml+='<div class="grid-item" onclick="openViewer('+idx+')"><video src="'+(p.media||p.videoUrl||"")+'" muted></video><span class="video-badge">Reel</span></div>'; });
+  document.getElementById("grid-reels").innerHTML=rhtml; document.getElementById("empty-reels").style.display=videos.length===0?"block":"none";
+}
+async function loadSaved(){
+  if(!myData||!myData.savedPosts||!myData.savedPosts.length){ document.getElementById("grid-saved").innerHTML=""; document.getElementById("empty-saved").style.display="block"; return; }
+  let html=""; for(let pid of myData.savedPosts){ try{ let d=await db.collection("posts").doc(pid).get(); if(!d.exists) continue; let p=d.data(); p._id=d.id; let idx=allPosts.length; allPosts.push(p); let media=p.media||p.imageUrl||p.image||p.videoUrl||""; if(media) html+='<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+media+'"></div>'; }catch(e){} }
+  document.getElementById("grid-saved").innerHTML=html; document.getElementById("empty-saved").style.display=html?"none":"block";
 }
 function openViewer(idx){
-  let p = allPosts[idx];
-  document.getElementById("viewerUser").innerText = "@"+(p.username||"User");
-  if(p.type==="video" || p.type==="reel") document.getElementById("viewerMedia").innerHTML = '<video src="'+p.media+'" controls autoplay></video>';
-  else document.getElementById("viewerMedia").innerHTML = '<img src="'+p.media+'">';
-  document.getElementById("viewerCap").innerText = p.caption||"";
-  document.getElementById("viewer").classList.add("show");
+  let p=allPosts[idx]; curViewerIdx=idx; curViewerPost=p; curViewerId=p._id||"";
+  document.getElementById("viewerUser").innerText="@"+(p.username||"User");
+  if(p.type==="video"||p.type==="reel") document.getElementById("viewerMedia").innerHTML='<video src="'+(p.media||p.videoUrl||"")+'" controls autoplay></video>';
+  else document.getElementById("viewerMedia").innerHTML='<img src="'+(p.media||p.imageUrl||p.image||"")+'">';
+  document.getElementById("viewerCap").innerText=p.caption||p.text||"";
+  let likes=(p.likesCount!==undefined)?p.likesCount:((p.likedBy||[]).length); let comments=p.commentsCount||0; let isLiked=myUid&&(p.likedBy||[]).includes(myUid);
+  document.getElementById("viewerActions").innerHTML='<button id="vLikeBtn" class="'+(isLiked?"liked":"")+'" onclick="toggleViewerLike()">❤️ <span id="vLikeCount">'+likes+'</span></button><button onclick="document.getElementById(\'viewerCommentInput\').focus()">💬 <span id="vCommentCount">'+comments+'</span></button><button onclick="shareViewerPost()">↗ Share</button>';
+  document.getElementById("viewer").classList.add("show"); loadViewerComments();
 }
 function closeViewer(){ document.getElementById("viewer").classList.remove("show"); document.getElementById("viewerMedia").innerHTML=""; }
-function switchTab(tab){
-  document.getElementById("tab-posts").classList.remove("active");
-  document.getElementById("tab-reels").classList.remove("active");
-  document.getElementById("tab-saved").classList.remove("active");
-  document.getElementById("section-posts").style.display="none";
-  document.getElementById("section-reels").style.display="none";
-  document.getElementById("section-saved").style.display="none";
-  document.getElementById("tab-"+tab).classList.add("active");
-  document.getElementById("section-"+tab).style.display="block";
+async function toggleViewerLike(){
+  if(!curViewerId||!myUid) return; let ref=db.collection("posts").doc(curViewerId); let liked=(curViewerPost.likedBy||[]).includes(myUid);
+  if(liked){ curViewerPost.likedBy=curViewerPost.likedBy.filter(x=>x!==myUid); curViewerPost.likesCount=(curViewerPost.likesCount||1)-1; await ref.update({likedBy:firebase.firestore.FieldValue.arrayRemove(myUid),likesCount:firebase.firestore.FieldValue.increment(-1)}); }
+  else { if(!curViewerPost.likedBy) curViewerPost.likedBy=[]; curViewerPost.likedBy.push(myUid); curViewerPost.likesCount=(curViewerPost.likesCount||0)+1; await ref.update({likedBy:firebase.firestore.FieldValue.arrayUnion(myUid),likesCount:firebase.firestore.FieldValue.increment(1)}); }
+  document.getElementById("vLikeCount").innerText=curViewerPost.likesCount; document.getElementById("vLikeBtn").classList.toggle("liked",!liked);
 }
-function openMenu(){
-  document.getElementById("sideMenu").style.right = "0";
-  document.getElementById("menuOverlay").style.display = "block";
-}
-function closeMenu(){
-  document.getElementById("sideMenu").style.right = "-75%";
-  document.getElementById("menuOverlay").style.display = "none";
-}
+async function loadViewerComments(){ if(!curViewerId) return; let box=document.getElementById("viewerComments"); let snap=await db.collection("posts").doc(curViewerId).collection("comments").orderBy("createdAt","asc").get(); if(snap.empty){ box.innerHTML="<div style='color:#aaa;font-size:13px;padding:10px 0'>No comments yet</div>"; return; } box.innerHTML=""; snap.forEach(d=>{ let c=d.data(); box.innerHTML+='<div style="display:flex;gap:8px;margin-bottom:8px"><b style="font-size:13px">'+esc(c.username||"User")+'</b><span style="font-size:13px">'+esc(c.text||"")+'</span></div>'; }); }
+async function sendViewerComment(){ let inp=document.getElementById("viewerCommentInput"); let txt=inp.value.trim(); if(!txt||!curViewerId) return; await db.collection("posts").doc(curViewerId).collection("comments").add({text:txt,uid:myUid,username:localStorage.getItem("mulberry_username")||"User",photo:"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}); await db.collection("posts").doc(curViewerId).update({commentsCount:firebase.firestore.FieldValue.increment(1)}); curViewerPost.commentsCount=(curViewerPost.commentsCount||0)+1; document.getElementById("vCommentCount").innerText=curViewerPost.commentsCount; inp.value=""; loadViewerComments(); }
+async function shareViewerPost(){ let url=location.origin+"/post.html?id="+curViewerId; if(navigator.share){ try{ await navigator.share({title:"Mulberry",text:"Check this post",url:url}); }catch(e){} } else { alert(url); } }
+function switchTab(tab){ document.getElementById("tab-posts").classList.remove("active"); document.getElementById("tab-reels").classList.remove("active"); document.getElementById("tab-saved").classList.remove("active"); document.getElementById("section-posts").style.display="none"; document.getElementById("section-reels").style.display="none"; document.getElementById("section-saved").style.display="none"; document.getElementById("tab-"+tab).classList.add("active"); document.getElementById("section-"+tab).style.display="block"; }
+function openMenu(){ document.getElementById("sideMenu").style.right="0"; document.getElementById("menuOverlay").style.display="block"; }
+function closeMenu(){ document.getElementById("sideMenu").style.right="-75%"; document.getElementById("menuOverlay").style.display="none"; }
 function showToast(msg){ alert(msg); }
-  async function doLogout(){
-  if(!confirm("Do You want to logout?")) return;
-  try{ await auth.signOut(); }catch(e){}
-  localStorage.removeItem('mulberry_username');
-  localStorage.removeItem('mulberry_bio');
-    localStorage.removeItem('mulberry_photo');
-  window.location.href = "login.html";
-  }
-  function shareProfile(){
-  var myName = localStorage.getItem("mulberry_username") || "user";
-  var base = window.location.origin + window.location.pathname.replace("profile.html", "");
-  var link = base + "user-profile.html?user=" + myName;
-  if(navigator.share){
-    navigator.share({ title: "My Mulberry Profile", text: "Check My Profile @" + myName, url: link });
-  } else {
-    var temp = document.createElement("input");
-    temp.value = link;
-    document.body.appendChild(temp);
-    temp.select();
-    document.execCommand("copy");
-    document.body.removeChild(temp);
-    showToast("Profile Link Copied!");
-  }
-  closeMenu();
-    }
-function openEditProfile(){
-  closeMenu();
-  document.getElementById("editPage").style.display = "block";
-  checkNameStatus();
-}
-function backToMenu(){
-  document.getElementById("editPage").style.display = "none";
-  openMenu();
-}
-function changePhoto(){
-  document.getElementById("photoInput").click();
-}
-function previewPhoto(e){
-  var file = e.target.files[0];
-  if(!file) return;
-  var reader = new FileReader();
-  reader.onload = function(ev){
-    var img = new Image();
-    img.onload = async function(){
-      // User bari lagaye, Code khud chota karega - 300px
-      var canvas = document.createElement("canvas");
-      var w = img.width, h = img.height;
-      var max = 300;
-      if(w > max){ h = h * max / w; w = max; }
-      if(h > max){ w = w * max / h; h = max; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext("2d").drawImage(img,0,0,w,h);
-      var pic = canvas.toDataURL("image/jpeg", 0.6);
-      document.getElementById("avatar").innerHTML = '<img src="'+pic+'">';
-      localStorage.setItem("mulberry_photo", pic);
-      try{
-        if(auth.currentUser){
-          await db.collection("users").doc(auth.currentUser.uid).set({ photoURL: pic, profilePic: pic, photo: pic }, {merge:true});
-        }
-        showToast("Profile Photo Updated");
-      }catch(err){ showToast("Try Again", true); }
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-        }
-function openNameEdit(){
-  var box = document.getElementById("nameEditBox");
-  box.style.display = box.style.display === "block" ? "none" : "block";
-}
-function checkNameStatus(){
-  var last = localStorage.getItem("mulberry_name_changed");
-  if(!last){ document.getElementById("nameStatus").innerText = "Change Once In 30 Days"; return; }
-  var days = Math.floor((Date.now() - parseInt(last)) / (1000*60*60*24));
-  if(days >= 30){ document.getElementById("nameStatus").innerText = "You Can Change Now"; }
-  else { document.getElementById("nameStatus").innerText = "Next Change In " + (30 - days) + " Days"; document.getElementById("nameMsg").innerText = "You can change name again after " + (30 - days) + " days"; }
-}
-function saveName(){
-  var last = localStorage.getItem("mulberry_name_changed");
-  if(last){
-    var days = Math.floor((Date.now() - parseInt(last)) / (1000*60*60*24));
-    if(days < 30){ showToast("Wait " + (30 - days) + " More Days"); return; }
-  }
-  var val = document.getElementById("newNameInput").value.trim();
-  if(val.length < 3){ showToast("Minimum 3 Letters"); return; }
-  document.getElementById("username").innerText = "@" + val;
-  localStorage.setItem("mulberry_username", val);
-  localStorage.setItem("mulberry_name_changed", Date.now().toString());
-  if(auth.currentUser){ db.collection("users").doc(auth.currentUser.uid).set({username: val}, {merge:true}); }
-  document.getElementById("nameEditBox").style.display = "none";
-  checkNameStatus();
-  showToast("Name Updated");
-}
-function openBioEdit(){
-  var box = document.getElementById("bioEditBox");
-  box.style.display = box.style.display === "block" ? "none" : "block";
-  document.getElementById("newBioInput").value = document.getElementById("bio").innerText;
-}
-function saveBio(){
-  var val = document.getElementById("newBioInput").value.trim();
-  document.getElementById("bio").innerText = val || "Welcome to Mulberry";
-  localStorage.setItem("mulberry_bio", val);
-  if(auth.currentUser){ db.collection("users").doc(auth.currentUser.uid).set({bio: val}, {merge:true}); }
-  document.getElementById("bioEditBox").style.display = "none";
-  showToast("Bio Updated");
-}
-function toggleVisibility(){
-  var on = document.getElementById("visibilityToggle").checked;
-  document.getElementById("visibilityText").innerText = on ? "Public - Everyone Can See" : "Private - Only Followers Can See";
-  document.getElementById("toggleBg").style.background = on ? "#6a0dad" : "#ccc";
-  document.getElementById("toggleDot").style.left = on ? "26px" : "3px";
-  localStorage.setItem("mulberry_visibility", on ? "public" : "private");
-}
+async function doLogout(){ if(!confirm("Do You want to logout?")) return; try{ await auth.signOut(); }catch(e){} localStorage.removeItem('mulberry_username'); localStorage.removeItem('mulberry_bio'); localStorage.removeItem('mulberry_photo'); window.location.href="login.html"; }
+function shareProfile(){ if(!myUid) return; var link=location.origin+location.pathname.replace("profile.html","")+"user-profile.html?id="+myUid; if(navigator.share){ navigator.share({title:"My Mulberry Profile",text:"Check My Profile",url:link}); } else { navigator.clipboard.writeText(link); showToast("Profile Link Copied!"); } closeMenu(); }
+function openEditProfile(){ closeMenu(); alert("Edit Profile - Use Settings Page"); }
 </script>
-<div id="editPage" style="display:none;position:fixed;inset:0;background:#fff;z-index:80;overflow-y:auto">
-<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff">
-<button onclick="backToMenu()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="#111"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-</button>
-<b style="font-size:17px">Edit Profile</b>
-</div>
-<div style="max-width:420px;margin:0 auto;padding:20px 16px">
-<button onclick="changePhoto()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;background:none;border:none;text-align:left;cursor:pointer;border-bottom:1px solid #eee">
-<span style="width:44px;height:44px;background:#f2f2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-</span>
-<span style="flex:1"><b style="font-size:15px;display:block;color:#111">Profile Picture</b><span style="font-size:12px;color:#888">Change Your Photo</span></span>
-<span style="color:#999;font-size:18px">></span>
-</button>
-<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(event)">
-<button onclick="openNameEdit()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;background:none;border:none;text-align:left;cursor:pointer;border-bottom:1px solid #eee">
-<span style="width:44px;height:44px;background:#ece9ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="#6a0dad"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-</span>
-<span style="flex:1"><b style="font-size:15px;display:block;color:#111">Edit Name</b><span id="nameStatus" style="font-size:12px;color:#888">Change Once In 30 Days</span></span>
-<span style="color:#999;font-size:18px">></span>
-</button>
-<div id="nameEditBox" style="display:none;padding:12px;background:#f8f8f8;border-radius:12px;margin:10px 0">
-<input id="newNameInput" type="text" placeholder="Enter New Name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none">
-<button onclick="saveName()" style="width:100%;margin-top:10px;background:#6a0dad;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Save Name</button>
-<p id="nameMsg" style="font-size:12px;color:#e11d48;margin-top:8px"></p>
-</div>
-<button onclick="openBioEdit()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;background:none;border:none;text-align:left;cursor:pointer;border-bottom:1px solid #eee">
-<span style="width:44px;height:44px;background:#e8f4ff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
-</span>
-<span style="flex:1"><b style="font-size:15px;display:block;color:#111">Bio</b><span style="font-size:12px;color:#888">Write About Yourself</span></span>
-<span style="color:#999;font-size:18px">></span>
-</button>
-<div id="bioEditBox" style="display:none;padding:12px;background:#f8f8f8;border-radius:12px;margin:10px 0">
-<textarea id="newBioInput" rows="3" placeholder="Write Your Bio..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;resize:none"></textarea>
-<button onclick="saveBio()" style="width:100%;margin-top:10px;background:#6a0dad;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Save Bio</button>
-</div>
-</div>
-</div>
 </body>
-                                                                                                                                                 </html>
+</html>
