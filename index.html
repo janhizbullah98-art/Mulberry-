@@ -27,9 +27,9 @@ a{text-decoration:none;color:inherit}
 .create-input{flex:1;background:#f0f2f5;border:none;padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer;color:#65676b;text-align:left}
 .post{padding:12px;border-bottom:8px solid #f0f2f5;background:#fff}
 .post-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.post-ava{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden;cursor:pointer}
+.post-ava{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden}
 .post-ava img{width:100%;height:100%;object-fit:cover}
-.post-head b{font-size:15px;cursor:pointer}
+.post-head b{font-size:15px}
 .post-head span{font-size:12px;color:#65676b;display:block}
 .post-head-info{flex:1;min-width:0}
 .follow-home-btn{border:none;background:#6a0dad;color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
@@ -45,6 +45,8 @@ a{text-decoration:none;color:inherit}
 .fb-bar button.liked svg{fill:#e41e3f;stroke:#e41e3f}
 .fb-bar button.saved{color:#6a0dad}
 .fb-bar button.saved svg{fill:#6a0dad;stroke:#6a0dad}
+.fb-bar button:disabled{opacity:0.7;cursor:not-allowed}
+.follow-home-btn:disabled{opacity:0.7;cursor:not-allowed}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:20}
 .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
 .bottom-nav a.active{color:#6a0dad}
@@ -77,19 +79,19 @@ a{text-decoration:none;color:inherit}
 </head>
 <body>
 <div class="wrap">
-<div class="topbar"><div class="logo"><img src="logo.png"> Mulberry<span>.</span></div><div class="top-icons"><button onclick="window.location.href='search.html'"><span>🔍</span><small>Search</small></button><button onclick="window.location.href='chat.html'"><span>💬</span><small>Chat</small></button></div></div>
-<div class="create-box"><div class="avatar-mini" id="miniAvatar">M</div><button class="create-input" onclick="window.location.href='create.html'">What's on your mind?</button></div>
+<div class="topbar"><div class="logo"><img src="logo.png"> Mulberry<span>.</span></div><div class="top-icons"><button disabled><span>🔍</span><small>Search</small></button><button disabled><span>💬</span><small>Chat</small></button></div></div>
+<div class="create-box"><div class="avatar-mini" id="miniAvatar">M</div><button class="create-input" disabled>What's on your mind?</button></div>
 <div id="feed"></div><div class="load-more" id="loadMore"></div>
 </div>
 <div class="bottom-nav">
-<a href="index.html" class="active" onclick="location.reload(); return false;"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="index.html" class="active"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
 <a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
 <a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
 <a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
 <div class="toast" id="toast">Link copied</div>
-<div class="modal" id="commentModal"><div class="sheet" id="commentSheet"><div class="drag-handle" id="dragHandle"></div><div class="sheet-head">Comments <span onclick="closeComments()">✕</span></div><div class="c-list" id="commentList"></div><div class="c-input"><input id="commentInput" placeholder="Write a comment..."><button id="commentSendBtn" onclick="sendComment()">Post</button></div></div></div>
+<div class="modal" id="commentModal"><div class="sheet" id="commentSheet"><div class="drag-handle" id="dragHandle"></div><div class="sheet-head">Comments <span>✕</span></div><div class="c-list" id="commentList"></div><div class="c-input"><input id="commentInput" placeholder="Write a comment..."><button id="commentSendBtn" disabled>Post</button></div></div></div>
 <script>
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig);
@@ -103,120 +105,15 @@ const feed=document.getElementById("feed"); const seenIds=new Set(); let firstLo
 function getLocalPic(){ var keys=["mulberry_photo","mulberry_profilePic","mulberry_profile_pic","profilePic","profile_pic","photoURL","photo","userPhoto","avatar","profilePhoto","mulberry_avatar","user_pic"]; for(var i=0;i<keys.length;i++){ var v=localStorage.getItem(keys[i]); if(v && (v.startsWith("http")||v.startsWith("data:image"))) return v; } return ""; }
 async function getUserPhoto(uid,fallback){ if(fallback) return fallback; if(uid===myUid && myPhoto) return myPhoto; try{ var doc=await db.collection("users").doc(uid).get(); if(doc.exists){ var u=doc.data(); var p=u.photoURL||u.profilePic||u.photo||u.avatar||u.profilePhoto||""; if(p) return p; } }catch(e){} return ""; }
 function showToast(m){ var t=document.getElementById("toast"); t.innerText=m; t.style.display="block"; setTimeout(()=>{t.style.display="none"},2000); }
-function openUserProfile(uid){ if(!uid) return; if(uid===myUid){ window.location.href="profile.html"; } else { window.location.href="user-profile.html?id="+uid; } }
-async function toggleFollowHome(btn, targetUid){
-  if(!myUid){ showToast("Login first"); return; }
-  if(targetUid===myUid) return;
-  var isFollowing = myFollowing.has(targetUid);
-  // UI turant badlo
-  if(isFollowing){ myFollowing.delete(targetUid); btn.innerText="Follow"; btn.classList.remove("following"); } else { myFollowing.add(targetUid); btn.innerText="Following"; btn.classList.add("following"); }
-  // Isi user ki baqi posts ke buttons bhi update karo
-  document.querySelectorAll('[data-follow-uid="'+targetUid+'"]').forEach(function(b){ if(isFollowing){ b.innerText="Follow"; b.classList.remove("following"); } else { b.innerText="Following"; b.classList.add("following"); } });
-  try{
-    if(isFollowing){ await db.collection("users").doc(myUid).update({ following: firebase.firestore.FieldValue.arrayRemove(targetUid) }); await db.collection("users").doc(targetUid).update({ followers: firebase.firestore.FieldValue.arrayRemove(myUid) }); showToast("Unfollowed"); }
-    else{ await db.collection("users").doc(myUid).update({ following: firebase.firestore.FieldValue.arrayUnion(targetUid) }); await db.collection("users").doc(targetUid).update({ followers: firebase.firestore.FieldValue.arrayUnion(myUid) }); showToast("Followed"); }
-  }catch(e){ 
-    // Fail ho to wapas karo
-    if(isFollowing){ myFollowing.add(targetUid); } else { myFollowing.delete(targetUid); }
-    document.querySelectorAll('[data-follow-uid="'+targetUid+'"]').forEach(function(b){ if(isFollowing){ b.innerText="Following"; b.classList.add("following"); } else { b.innerText="Follow"; b.classList.remove("following"); } });
-    showToast("Try again");
-  }
-}
-async function toggleLike(btn,postId){
-  if(!myUid){ showToast("Login first"); return; }
-  var ref=db.collection("posts").doc(postId);
-  var isLiked=btn.classList.contains("liked");
-  btn.classList.toggle("liked");
-  try{
-    if(isLiked){ await ref.update({ likedBy: firebase.firestore.FieldValue.arrayRemove(myUid), likesCount: firebase.firestore.FieldValue.increment(-1) }); }
-    else{ await ref.update({ likedBy: firebase.firestore.FieldValue.arrayUnion(myUid), likesCount: firebase.firestore.FieldValue.increment(1) }); }
-  }catch(e){ btn.classList.toggle("liked"); showToast("Try again"); }
-}
-async function toggleSave(btn,postId){
-  if(!myUid){ showToast("Login first"); return; }
-  var isSaved=mySaved.has(postId);
-  if(isSaved){ mySaved.delete(postId); btn.classList.remove("saved"); } else { mySaved.add(postId); btn.classList.add("saved"); }
-  try{
-    var userRef=db.collection("users").doc(myUid);
-    if(isSaved){ await userRef.update({ savedPosts: firebase.firestore.FieldValue.arrayRemove(postId) }); showToast("Removed from Saved"); }
-    else{ await userRef.set({ savedPosts: firebase.firestore.FieldValue.arrayUnion(postId) },{merge:true}); showToast("Saved to Profile"); }
-  }catch(e){ if(isSaved){ mySaved.add(postId); btn.classList.add("saved"); } else { mySaved.delete(postId); btn.classList.remove("saved"); } showToast("Try again"); }
-}
-async function sharePost(btn,postId,text){
-  var url=location.origin+location.pathname.replace("index.html","")+"post.html?id="+postId;
-  if(location.protocol==="file:") url="https://janhizbullah98-art.github.io/Mulberry-/post.html?id="+postId;
-  try{ await db.collection("posts").doc(postId).update({ sharesCount: firebase.firestore.FieldValue.increment(1) }); }catch(e){}
-  if(navigator.share){ try{ await navigator.share({title:"Mulberry",text:(text||"Check this post"),url:url}); return; }catch(e){} }
-  try{ await navigator.clipboard.writeText(url); showToast("Link copied"); }catch(e){ prompt("Copy link:",url); }
-}
-let startY=0, currentY=0, isDragging=false;
-async function openComments(postId){
-  currentPostId=postId;
-  document.getElementById("commentModal").classList.add("open");
-  history.pushState({comment:true}, "");
-  try{ var pd = await db.collection("posts").doc(postId).get(); if(pd.exists) currentPostOwnerUid = pd.data().uid || pd.data().userId || pd.data().authorId || ""; }catch(e){}
-  loadComments(postId);
-}
-function closeComments(){ var m=document.getElementById("commentModal"); if(!m.classList.contains("open")) return; m.classList.remove("open"); document.getElementById("commentSheet").style.transform=""; if(history.state && history.state.comment) history.back(); }
-window.addEventListener("popstate", function(){ var m=document.getElementById("commentModal"); if(m.classList.contains("open")){ m.classList.remove("open"); document.getElementById("commentSheet").style.transform=""; } });
-var sheet=document.getElementById("commentSheet"); var handle=document.getElementById("dragHandle");
-if(handle){
-  handle.addEventListener("touchstart", function(e){ startY=e.touches[0].clientY; isDragging=true; });
-  handle.addEventListener("touchmove", function(e){ if(!isDragging) return; currentY=e.touches[0].clientY-startY; if(currentY>0) sheet.style.transform="translateY("+currentY+"px)"; });
-  handle.addEventListener("touchend", function(){ isDragging=false; if(currentY>100) closeComments(); else sheet.style.transform=""; currentY=0; });
-}
-document.getElementById("commentModal").addEventListener("click", function(e){ if(e.target.id==="commentModal") closeComments(); });
-async function loadComments(postId){
-  var list=document.getElementById("commentList"); list.innerHTML="Loading...";
-  var snap=await db.collection("posts").doc(postId).collection("comments").orderBy("createdAt","asc").get();
-  if(snap.empty){ list.innerHTML="<div style='text-align:center;color:#65676b;font-size:13px;padding:20px'>No comments yet. Be the first!</div>"; return; }
-  list.innerHTML="";
-  snap.forEach(function(d){
-    var c=d.data(); var cid=d.id;
-    var ava=c.photo?'<img src="'+c.photo+'">':escapeHtml((c.username||"U").charAt(0).toUpperCase());
-    var isMyComment = (c.uid === myUid);
-    var isPostOwner = (currentPostOwnerUid === myUid);
-    var btns = "";
-    if(isMyComment){
-      btns = '<div class="c-actions show"><button onclick="editComment(\''+cid+'\',\''+escapeHtml(c.text||"").replace(/\'/g,"")+'\',this)">Edit</button><button class="del" onclick="deleteComment(\''+cid+'\',this)">Delete</button></div>';
-    } else if(isPostOwner){
-      btns = '<div class="c-actions show"><button class="del" onclick="deleteComment(\''+cid+'\',this)">Delete</button></div>';
-    } else { btns = ""; }
-    var div=document.createElement("div");
-    div.className="c-item";
-    div.innerHTML='<div class="c-ava">'+ava+'</div><div class="c-wrap"><div class="c-bubble"><b>'+escapeHtml(c.username||"User")+'</b><br><span class="c-text">'+escapeHtml(c.text||"")+'</span></div>'+btns+'</div>';
-    list.appendChild(div);
-  });
-}
-async function deleteComment(commentId, btn){
-  if(!confirm("Delete this comment?")) return;
-  await db.collection("posts").doc(currentPostId).collection("comments").doc(commentId).delete();
-  await db.collection("posts").doc(currentPostId).update({ commentsCount: firebase.firestore.FieldValue.increment(-1) });
-  loadComments(currentPostId);
-}
-async function editComment(commentId, oldText, btn){
-  var wrap = btn.closest(".c-wrap");
-  var textSpan = wrap.querySelector(".c-text");
-  var input = document.createElement("input");
-  input.className = "c-edit-input";
-  input.value = oldText;
-  textSpan.replaceWith(input);
-  input.focus();
-  input.onblur = async function(){
-    var newText = input.value.trim();
-    if(!newText || newText === oldText){ loadComments(currentPostId); return; }
-    await db.collection("posts").doc(currentPostId).collection("comments").doc(commentId).update({ text: newText, edited: true });
-    loadComments(currentPostId);
-  };
-  input.onkeydown = function(e){ if(e.key==="Enter") input.blur(); if(e.key==="Escape") loadComments(currentPostId); };
-}
-async function sendComment(){
-  if(isSendingComment) return;
-  var inp=document.getElementById("commentInput"); var btn=document.getElementById("commentSendBtn"); var txt=inp.value.trim();
-  if(!txt || !currentPostId) return; if(!myUid){ showToast("Login first"); return; }
-  isSendingComment=true; btn.disabled=true; btn.innerText="Posting...";
-  try{ await db.collection("posts").doc(currentPostId).collection("comments").add({text:txt,uid:myUid,username:myName,photo:myPhoto||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}); await db.collection("posts").doc(currentPostId).update({commentsCount:firebase.firestore.FieldValue.increment(1)}); inp.value=""; loadComments(currentPostId); }catch(e){ showToast("Try again"); } finally{ isSendingComment=false; btn.disabled=false; btn.innerText="Post"; }
-}
+// === SAB BUTTONS ABHI BAND HAIN ===
+// Baad me har button ki apni file aayegi:
+// follow.js -> data-action="follow" ko on karegi
+// like.js -> data-action="like" ko on karegi
+// comment.js -> data-action="comment" ko on karegi
+// share.js -> data-action="share" ko on karegi
+// save.js -> data-action="save" ko on karegi
+// profile.js -> data-action="profile" ko on karegi
+// Isliye neeche sab buttons me onclick nahi hai, sirf disabled + data-action hai
 function renderPost(id,p,prepend){
   var name=p.username||p.userName||p.name||"User"; var text=p.text||p.caption||p.content||p.description||"";
   var img=p.imageUrl||p.image||p.mediaUrl||p.media||p.photoUrl||""; var video=p.videoUrl||p.video||(p.type==="video"?(p.media||p.mediaUrl||""):"")||""; if(p.type==="photo"&&video&&!img){ img=video; video=""; }
@@ -227,11 +124,11 @@ function renderPost(id,p,prepend){
   var isFollowing = myFollowing.has(uid);
   var followBtn = "";
   if(myUid && uid && uid!==myUid){
-    followBtn = '<button class="follow-home-btn '+(isFollowing?"following":"")+'" data-follow-uid="'+uid+'" onclick="event.stopPropagation(); toggleFollowHome(this,\''+uid+'\')">'+(isFollowing?"Following":"Follow")+'</button>';
+    followBtn = '<button disabled class="follow-home-btn '+(isFollowing?"following":"")+'" data-action="follow" data-uid="'+uid+'">'+(isFollowing?"Following":"Follow")+'</button>';
   }
   var media=""; if(video) media='<video class="post-video" src="'+video+'" controls playsinline preload="metadata"></video>'; else if(img) media='<img class="post-img" loading="lazy" src="'+img+'">';
   var div=document.createElement("div"); div.className="post"; div.setAttribute("data-post",id);
-  div.innerHTML='<div class="post-head"><div class="post-ava" style="background:#6a0dad" onclick="openUserProfile(\''+uid+'\')" data-ava="'+id+'">'+name.charAt(0).toUpperCase()+'</div><div class="post-head-info" onclick="openUserProfile(\''+uid+'\')"><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div>'+followBtn+'</div><div class="post-text">'+escapeHtml(text)+'</div>'+media+'<div class="fb-bar"><div class="left-row">'+'<button class="like-btn '+(isLiked?"liked":"")+'" data-count="'+likesCount+'" onclick="toggleLike(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="like-count">'+formatCount(likesCount)+'</span></button>'+'<button onclick="openComments(\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>'+formatCount(commentsCount)+'</span></button>'+'<button onclick="sharePost(this,\''+id+'\',\''+escapeHtml(text).replace(/\'/g,"")+'\')"><svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6"/><path d="M21 11H9a6 6 0 0 0-6 6v2"/></svg></button>'+'<button class="'+(isSaved?"saved":"")+'" onclick="toggleSave(this,\''+id+'\')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>'+'</div></div>';
+  div.innerHTML='<div class="post-head"><div class="post-ava" style="background:#6a0dad" data-action="profile" data-uid="'+uid+'" data-ava="'+id+'">'+name.charAt(0).toUpperCase()+'</div><div class="post-head-info" data-action="profile" data-uid="'+uid+'"><b>'+escapeHtml(name)+'</b><span>'+timeAgo(p.createdAt)+' • Public</span></div>'+followBtn+'</div><div class="post-text">'+escapeHtml(text)+'</div>'+media+'<div class="fb-bar"><div class="left-row">'+'<button disabled class="like-btn '+(isLiked?"liked":"")+'" data-action="like" data-post="'+id+'"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="like-count">'+formatCount(likesCount)+'</span></button>'+'<button disabled data-action="comment" data-post="'+id+'"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>'+formatCount(commentsCount)+'</span></button>'+'<button disabled data-action="share" data-post="'+id+'"><svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6"/><path d="M21 11H9a6 6 0 0 0-6 6v2"/></svg></button>'+'<button disabled class="'+(isSaved?"saved":"")+'" data-action="save" data-post="'+id+'"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>'+'</div></div>';
   if(prepend) feed.prepend(div); else feed.appendChild(div);
   getUserPhoto(uid,photo).then(function(ph){ if(ph){ var el=div.querySelector('[data-ava="'+id+'"]'); if(el) el.innerHTML='<img src="'+ph+'">'; } });
   return div;
@@ -239,9 +136,8 @@ function renderPost(id,p,prepend){
 function updatePost(id,p){
   var el=document.querySelector('[data-post="'+id+'"]'); if(!el) return;
   var likedBy=p.likedBy||[]; var likesCount=(p.likesCount!==undefined)?p.likesCount:(Array.isArray(p.likes)?p.likes.length:(typeof p.likes==="number"?p.likes:likedBy.length));
-  var commentsCount=p.commentsCount||0;
   var btn=el.querySelector(".like-btn"); if(btn){ var isLiked=myUid && likedBy.includes(myUid); btn.classList.toggle("liked",!!isLiked); var lc=btn.querySelector(".like-count"); if(lc) lc.innerText=formatCount(likesCount); }
-  var saveBtn=el.querySelector(".fb-bar button:last-child"); if(saveBtn){ var isSaved=mySaved.has(id); saveBtn.classList.toggle("saved",!!isSaved); }
+  var saveBtn=el.querySelector('[data-action="save"]'); if(saveBtn){ var isSaved=mySaved.has(id); saveBtn.classList.toggle("saved",!!isSaved); }
 }
 function startFeed(){
   if(feedStarted) return; feedStarted=true;
@@ -256,5 +152,12 @@ auth.onAuthStateChanged(async (user)=>{
   startFeed();
 });
 </script>
+<!-- BAAD ME HAR BUTTON KI FILE YAHAN LINK HOGI, JAISE: -->
+<!-- <script src="follow.js"></script> -->
+<!-- <script src="like.js"></script> -->
+<!-- <script src="comment.js"></script> -->
+<!-- <script src="share.js"></script> -->
+<!-- <script src="save.js"></script> -->
+<!-- <script src="profile.js"></script> -->
 </body>
 </html>
