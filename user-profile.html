@@ -20,7 +20,7 @@ body{background:#fff;padding-bottom:20px}
 .prof h2{font-size:22px;margin-top:8px}
 .prof p{color:#65676b;font-size:13px}
 .stats{display:flex;justify-content:center;gap:22px;margin:14px 0}
-.stats div{text-align:center}
+.stats div{text-align:center;cursor:pointer}
 .stats b{display:block;font-size:18px}
 .stats span{font-size:12px;color:#65676b}
 .btns{display:flex;gap:8px;padding:0 14px}
@@ -48,11 +48,11 @@ body{background:#fff;padding-bottom:20px}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><button onclick="history.back()">←</button><b id="topName">Profile</b><button onclick="shareProfile()">↗</button></div>
+<div class="top"><button onclick="history.back()">←</button><b id="topName">Profile</b><button data-action="share" data-type="profile">↗</button></div>
 <div class="cover"></div>
-<div class="prof"><div class="ava" id="pAva">U</div><h2 id="pName">Loading...</h2><p id="pBio"></p>
-<div class="stats"><div><b id="cFriends">0</b><span>Friends</span></div><div><b id="cFollowers">0</b><span>Followers</span></div><div><b id="cFollowing">0</b><span>Following</span></div></div>
-<div class="btns"><button id="followBtn" class="follow" onclick="onFollowClick()">Follow</button><button id="friendBtn" class="friend" onclick="onFriendClick()">+ Add Friend</button></div>
+<div class="prof"><div class="ava" id="pAva" data-uid="">U</div><h2 id="pName">Loading...</h2><p id="pBio"></p>
+<div class="stats"><div data-action="profile" data-type="friends"><b id="cFriends">0</b><span>Friends</span></div><div><b id="cFollowers">0</b><span>Followers</span></div><div><b id="cFollowing">0</b><span>Following</span></div></div>
+<div class="btns"><button id="followBtn" class="follow" data-action="follow" data-uid="">Follow</button><button id="friendBtn" class="friend" data-action="friend" data-uid="">+ Add Friend</button></div>
 </div>
 <div class="tabs"><button id="tabP" class="active" onclick="showTab('posts')">Posts</button><button id="tabR" onclick="showTab('reels')">Reels</button></div>
 <div id="grid" class="grid"></div><div id="empty" class="empty" style="display:none">No posts yet</div>
@@ -62,13 +62,12 @@ body{background:#fff;padding-bottom:20px}
 <script>
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
 firebase.initializeApp(firebaseConfig); const auth=firebase.auth(); const db=firebase.firestore();
-let profileUid=new URLSearchParams(location.search).get("id"); let myUid=""; let myData=null; let userData=null; let confirmAction="";
+// FIX: uid ya id dono chalenge - Home se uid aata hai
+let profileUid=new URLSearchParams(location.search).get("uid") || new URLSearchParams(location.search).get("id");
+let myUid=""; let myData=null; let userData=null; let confirmAction="";
 function toast(m){let t=document.getElementById("toast");t.innerText=m;t.style.display="block";setTimeout(()=>t.style.display="none",2000)}
-function shareProfile(){let url=location.href; if(navigator.share){navigator.share({title:"Mulberry",text:"Check this profile on Mulberry",url:url})} else {navigator.clipboard.writeText(url); toast("Link copied")}}
-function openConfirm(title,text,action){document.getElementById("confirmTitle").innerText=title;document.getElementById("confirmText").innerText=text;confirmAction=action;document.getElementById("confirmModal").classList.add("open")}
+function showToast(m){ toast(m); }
 function closeConfirm(){document.getElementById("confirmModal").classList.remove("open")}
-document.getElementById("confirmYes").onclick=async()=>{closeConfirm(); if(confirmAction==="unfollow") await doFollow(false); if(confirmAction==="unfriend") await doUnfriend(); if(confirmAction==="cancelReq") await doCancelRequest();};
-// === YEHI NUMBER WALA HISSA HAI - LIVE UPDATE ===
 function updateCounts(){
   if(!userData) return;
   document.getElementById("cFriends").innerText=(userData.friends||[]).length;
@@ -78,43 +77,18 @@ function updateCounts(){
 function updateButtons(){
   let fb=document.getElementById("followBtn"); let fr=document.getElementById("friendBtn");
   if(!myUid || myUid===profileUid){ fb.style.display="none"; fr.style.display="none"; updateCounts(); return; }
-  let followers=userData.followers||[]; let friends=userData.friends||[]; let mySent=myData.sentRequests||[]; let myIncoming=myData.friendRequests||[];
+  fb.setAttribute("data-uid", profileUid);
+  fr.setAttribute("data-uid", profileUid);
+  document.getElementById("pAva").setAttribute("data-uid", profileUid);
+  let followers=userData.followers||[]; let friends=userData.friends||[]; let mySent=myData ? (myData.sentRequests||[]) : []; let myIncoming=myData ? (myData.friendRequests||[]) : [];
   if(followers.includes(myUid)){ fb.innerText="Following"; fb.className="following"; }
-  else if((myData.followers||[]).includes(profileUid)){ fb.innerText="Follow Back"; fb.className="follow"; }
+  else if(myData && (myData.followers||[]).includes(profileUid)){ fb.innerText="Follow Back"; fb.className="follow"; }
   else { fb.innerText="Follow"; fb.className="follow"; }
   if(friends.includes(myUid)){ fr.innerText="✓ Friends"; fr.className="friend"; }
   else if(mySent.includes(profileUid)){ fr.innerText="Cancel Request"; fr.className="friend"; }
   else if(myIncoming.includes(profileUid)){ fr.innerText="Accept Request"; fr.className="follow"; }
   else { fr.innerText="+ Add Friend"; fr.className="friend"; }
   updateCounts();
-}
-async function onFollowClick(){ let followers=userData.followers||[]; if(followers.includes(myUid)){ openConfirm("Do you want to unfollow?","You will stop seeing their posts.","unfollow"); } else { await doFollow(true); } }
-async function doFollow(follow){
-  // Number turant badlo, Firestore ka wait mat karo
-  if(!userData.followers) userData.followers=[];
-  if(follow){ if(!userData.followers.includes(myUid)) userData.followers.push(myUid); } else { userData.followers=userData.followers.filter(x=>x!==myUid); }
-  updateCounts(); updateButtons();
-  try{
-    if(follow){ await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayUnion(profileUid)}); await db.collection("users").doc(profileUid).update({followers:firebase.firestore.FieldValue.arrayUnion(myUid)}); toast("Followed"); }
-    else { await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayRemove(profileUid)}); await db.collection("users").doc(profileUid).update({followers:firebase.firestore.FieldValue.arrayRemove(myUid)}); toast("Unfollowed"); }
-  }catch(e){ toast("Try again"); }
-}
-async function onFriendClick(){
-  let friends=userData.friends||[]; let mySent=myData.sentRequests||[]; let myIncoming=myData.friendRequests||[];
-  if(friends.includes(myUid)){ openConfirm("Do you want to unfriend?","You will no longer be friends.","unfriend"); }
-  else if(mySent.includes(profileUid)){ openConfirm("Cancel friend request?","Friend request will be cancelled.","cancelReq"); }
-  else if(myIncoming.includes(profileUid)){ await acceptRequest(); }
-  else { await sendRequest(); }
-}
-async function sendRequest(){ await db.collection("users").doc(profileUid).update({friendRequests:firebase.firestore.FieldValue.arrayUnion(myUid)}); await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayUnion(profileUid)}); toast("Friend request sent"); let d=await db.collection("users").doc(myUid).get(); myData=d.data(); updateButtons(); }
-async function doCancelRequest(){ await db.collection("users").doc(profileUid).update({friendRequests:firebase.firestore.FieldValue.arrayRemove(myUid)}); await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayRemove(profileUid)}); toast("Request cancelled"); let d=await db.collection("users").doc(myUid).get(); myData=d.data(); updateButtons(); }
-async function acceptRequest(){
-  if(!userData.friends) userData.friends=[]; if(!userData.friends.includes(myUid)) userData.friends.push(myUid); updateCounts(); updateButtons();
-  await db.collection("users").doc(myUid).update({friends:firebase.firestore.FieldValue.arrayUnion(profileUid),friendRequests:firebase.firestore.FieldValue.arrayRemove(profileUid)}); await db.collection("users").doc(profileUid).update({friends:firebase.firestore.FieldValue.arrayUnion(myUid),sentRequests:firebase.firestore.FieldValue.arrayRemove(myUid)}); toast("You are now Friends");
-}
-async function doUnfriend(){
-  if(userData.friends) userData.friends=userData.friends.filter(x=>x!==myUid); updateCounts(); updateButtons();
-  await db.collection("users").doc(myUid).update({friends:firebase.firestore.FieldValue.arrayRemove(profileUid)}); await db.collection("users").doc(profileUid).update({friends:firebase.firestore.FieldValue.arrayRemove(myUid)}); toast("Unfriended");
 }
 let curTab="posts";
 function showTab(t){ curTab=t; document.getElementById("tabP").classList.toggle("active",t==="posts"); document.getElementById("tabR").classList.toggle("active",t==="reels"); loadGrid(); }
@@ -131,10 +105,13 @@ auth.onAuthStateChanged(async(user)=>{
   userData=doc.data(); if(myUid){ let m=await db.collection("users").doc(myUid).get(); if(m.exists) myData=m.data(); }
   document.getElementById("pName").innerText=userData.username||userData.name||"User"; document.getElementById("topName").innerText=userData.username||"Profile"; document.getElementById("pBio").innerText=userData.bio||""; let pic=userData.photoURL||userData.profilePic||userData.photo||""; if(pic) document.getElementById("pAva").innerHTML='<img src="'+pic+'">';
   updateButtons(); loadGrid();
-  // LIVE - Agar dosra user bhi Follow kare to number usi waqt barhega, refresh nahi karna parega
   db.collection("users").doc(profileUid).onSnapshot(s=>{ if(s.exists){ userData=s.data(); updateButtons(); } });
   if(myUid){ db.collection("users").doc(myUid).onSnapshot(s=>{ if(s.exists){ myData=s.data(); updateButtons(); } }); }
 });
 </script>
+<script src="follow.js"></script>
+<script src="friend.js"></script>
+<script src="share.js"></script>
+<script src="profile.js"></script>
 </body>
-  </html>
+                                                                    </html>
