@@ -51,7 +51,6 @@ async function handleRequest(notifId, fromUid, accept, btn){
     var myFriends = me.friends || [], otherFriends = other.friends || [];
     var myRequests = (me.friendRequests || []).filter(id => id !== fromUid);
     var otherSent = (other.sentRequests || []).filter(id => id !== myUid);
-
     if(accept){
       if(!myFriends.includes(fromUid)) myFriends.push(fromUid);
       if(!otherFriends.includes(myUid)) otherFriends.push(myUid);
@@ -90,9 +89,18 @@ auth.onAuthStateChanged(function(user){
         el.querySelector(".accept").onclick = function(){ handleRequest(doc.id, n.fromUid, true, this); };
         el.querySelector(".reject").onclick = function(){ handleRequest(doc.id, n.fromUid, false, this); };
       }
-      // Page khulte hi parha hua kar do, number khatam ho jayega
-      if(!n.isRead && n.type !== "friend_request"){
+
+      if(!n.isRead && n.type !== "friend_request" && n.type !== "comment"){
         db.collection("notifications").doc(doc.id).update({ isRead:true });
+      }
+
+      if(n.type === "comment"){
+        el.style.cursor = "pointer";
+        el.onclick = function(e){
+          if(e.target.closest('[data-action="profile"]')) return;
+          db.collection("notifications").doc(doc.id).update({ isRead:true });
+          location.href = "index.html?openPost=" + (n.postId || "") + "&openComment=" + (n.commentId || "");
+        };
       }
     });
   });
