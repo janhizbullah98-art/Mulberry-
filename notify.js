@@ -1,7 +1,7 @@
 // notify.js
-async function sendNotification(toUid, type, text, postId){
+async function sendNotification(toUid, type, text, postId, commentId){
   try{
-    if(!toUid || !myUid || toUid === myUid) return;
+    if(!toUid || typeof myUid === "undefined" || !myUid || toUid === myUid) return;
     await db.collection("notifications").add({
       toUid: toUid,
       fromUid: myUid,
@@ -10,13 +10,13 @@ async function sendNotification(toUid, type, text, postId){
       type: type,
       text: text,
       postId: postId || "",
+      commentId: commentId || "",
       isRead: false,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   }catch(err){ console.log("NOTIFY ERROR", err); }
 }
 
-// Neeche Alerts button pe number 1-9, phir 9+
 function listenAlertsBadge(){
   if(typeof myUid === "undefined" || !myUid) return;
   db.collection("notifications")
