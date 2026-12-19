@@ -82,6 +82,10 @@ document.addEventListener("click", async function(e){
       if(el2) el2.innerText = myFollowingList.length;
     }
 
+    if(willFollow && typeof sendNotification === "function"){
+      sendNotification(targetUid, "follow", "followed you");
+    }
+
     showToast(willFollow ? "Followed" : "Unfollowed");
   }catch(err){
     console.log("FOLLOW ERROR", err);
