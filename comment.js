@@ -14,9 +14,8 @@ function ensureCommentModal(){
       '</div>';
     document.body.appendChild(modal);
   }
-
-  // Har page pe zabardasti 95% karo, chahe CSS kuch bhi ho
-  modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:none;align-items:flex-end;justify-content:center";
+  var wasOpen = modal.classList.contains("open") || modal.style.display === "flex";
+  modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:" + (wasOpen ? "flex" : "none") + ";align-items:flex-end;justify-content:center";
   var sheet = modal.querySelector(".sheet, .c-sheet") || modal.firstElementChild;
   if(sheet){
     sheet.style.cssText = "background:#fff;width:100%;max-width:420px;height:95vh;height:95dvh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden";
@@ -42,18 +41,15 @@ function closeCommentModal(){
   currentPostId = "";
 }
 
-// 1. Comment button dabane pe 95% kholo, har page pe
 document.addEventListener("click", async function(e){
   var btn = e.target.closest('[data-action="comment"]');
   if(!btn) return;
-
   var postId = btn.getAttribute("data-post");
   if(!postId) return;
 
   currentPostId = postId;
   openCommentModal();
 
-  // Post owner dhoondo - Home pe post se, Profile pe Firebase se
   currentPostOwnerUid = "";
   var postEl = document.querySelector('.post[data-post="'+postId+'"]');
   if(postEl){
@@ -70,11 +66,9 @@ document.addEventListener("click", async function(e){
       currentPostOwnerUid = p.uid || p.userId || p.authorId || "";
     }catch(err){}
   }
-
   loadComments(postId);
 });
 
-// 2. Band karo - X ya bahar click, dono naam chalenge
 document.addEventListener("click", function(e){
   if(e.target.closest(".sheet-head span") || e.target.closest(".c-head span") || e.target.id === "commentClose" || e.target.id === "commentCloseBtn"){
     closeCommentModal();
@@ -84,13 +78,11 @@ document.addEventListener("click", function(e){
   }
 });
 
-// 3. Comments load karo
 function loadComments(postId){
   ensureCommentModal();
   var list = document.getElementById("commentList");
   if(!list) return;
   list.innerHTML = "<p style='text-align:center;color:#65676b;font-size:13px'>Loading...</p>";
-
   if(commentUnsub) commentUnsub();
 
   commentUnsub = db.collection("posts").doc(postId).collection("comments").orderBy("createdAt","asc").onSnapshot(function(snap){
@@ -105,7 +97,6 @@ function loadComments(postId){
   });
 }
 
-// 4. Ek comment dikhao
 function renderOneComment(commentId, c){
   var list = document.getElementById("commentList");
   if(!list) return;
@@ -136,7 +127,6 @@ function renderOneComment(commentId, c){
   list.appendChild(div);
 }
 
-// 5. Comment bhejo + notification bhejo
 document.addEventListener("click", async function(e){
   var sendBtn = e.target.closest("#commentSendBtn");
   if(!sendBtn) return;
@@ -167,7 +157,6 @@ document.addEventListener("click", async function(e){
       commentsCount: firebase.firestore.FieldValue.increment(1)
     });
 
-    // Post wale ko notification, apni post pe nahi jayegi
     if(typeof sendNotification === "function"){
       var ownerUid = currentPostOwnerUid;
       if(!ownerUid){
@@ -198,7 +187,6 @@ document.addEventListener("keydown", function(e){
   }
 });
 
-// 6. Delete + Edit
 document.addEventListener("click", async function(e){
   var delBtn = e.target.closest('[data-c-action="delete"]');
   var editBtn = e.target.closest('[data-c-action="edit"]');
