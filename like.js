@@ -1,75 +1,54 @@
-// like.js - Works on Home + Profile Post Modal
-// Number turant badlega + Firebase se bhi same aayega
-
-function parseCount(text){
-  if(!text) return 0;
-  text = String(text).trim();
-  if(text.endsWith("k")) return Math.round(parseFloat(text) * 1000);
-  if(text.endsWith("M")) return Math.round(parseFloat(text) * 1000000);
-  return parseInt(text) || 0;
-}
-
+// like.js v9 - No increment, direct count
 document.addEventListener("click", async function(e){
-  var btn = e.target.closest('.like-btn');
+  var btn = e.target.closest(".like-btn");
   if(!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
 
   var postId = btn.getAttribute("data-post");
-  if(!postId) return;
-  if(typeof myUid === "undefined" || !myUid){
-    showToast("Login first");
-    return;
-  }
-
   var countEl = btn.querySelector(".like-count");
-  var oldCount = countEl ? parseCount(countEl.innerText) : 0;
+  console.log("LIKE CLICK", postId, countEl);
+
+  if(!postId){ showToast("Post id missing"); return; }
+  if(!myUid){ showToast("Login first"); return; }
+  if(!countEl){ showToast("Count missing"); return; }
+
   var isLiked = btn.classList.contains("liked");
+  var oldText = countEl.innerText;
+  var oldCount = parseInt(oldText) || 0;
+  if(oldText.includes("k")) oldCount = Math.round(parseFloat(oldText)*1000);
+  if(oldText.includes("M")) oldCount = Math.round(parseFloat(oldText)*1000000);
 
-  // 1. Rang + Number dono turant badlo
-  if(isLiked){
-    btn.classList.remove("liked");
-    if(countEl) countEl.innerText = formatCount(oldCount - 1);
-  } else {
-    btn.classList.add("liked");
-    if(countEl) countEl.innerText = formatCount(oldCount + 1);
-  }
+  var newCount = isLiked ? Math.max(0, oldCount-1) : oldCount+1;
 
-  // 2. Firebase me save karo
+  // Number pehle badlo, Firebase baad me
+  btn.classList.toggle("liked", !isLiked);
+  countEl.innerText = formatCount(newCount);
+
   try{
     var ref = db.collection("posts").doc(postId);
+    var snap = await ref.get();
+    var data = snap.data() || {};
+    var likedBy = data.likedBy || [];
+
     if(isLiked){
-      await ref.update({
-        likedBy: firebase.firestore.FieldValue.arrayRemove(myUid),
-        likesCount: firebase.firestore.FieldValue.increment(-1)
-      });
+      likedBy = likedBy.filter(function(id){ return id !== myUid; });
     } else {
-      await ref.update({
-        likedBy: firebase.firestore.FieldValue.arrayUnion(myUid),
-        likesCount: firebase.firestore.FieldValue.increment(1)
-      });
+      if(!likedBy.includes(myUid)) likedBy.push(myUid);
     }
 
-    // 3. Firebase se taza number le ke pakka karo
-    var fresh = await ref.get();
-    var data = fresh.data();
-    if(countEl && data){
-      var realCount = data.likesCount;
-      if(realCount === undefined) realCount = (data.likedBy || []).length;
-      countEl.innerText = formatCount(realCount || 0);
-      // Dil bhi Firebase se pakka karo
-      var realLiked = (data.likedBy || []).includes(myUid);
-      btn.classList.toggle("liked", !!realLiked);
-    }
+    await ref.update({
+      likedBy: likedBy,
+      likesCount: likedBy.length
+    });
+
+    countEl.innerText = formatCount(likedBy.length);
+    btn.classList.toggle("liked", likedBy.includes(myUid));
+    console.log("LIKE SAVED", likedBy.length);
 
   }catch(err){
-    // Fail ho to wapas kar do
-    if(isLiked){
-      btn.classList.add("liked");
-      if(countEl) countEl.innerText = formatCount(oldCount);
-    } else {
-      btn.classList.remove("liked");
-      if(countEl) countEl.innerText = formatCount(oldCount);
-    }
-    showToast("Try again");
-    console.log(err);
+    console.log("LIKE ERROR", err);
+    showToast("Error: " + err.message);
+    // Wapas mat karo, number dikhne do taake pata chale
   }
-});
+}, true);
