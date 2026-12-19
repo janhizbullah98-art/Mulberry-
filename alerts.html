@@ -8,8 +8,9 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
-body{background:#f0f2f5}
-.wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:70px}
+body{background:#f0f2f5;padding:0 0 90px}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:420px;margin:0 auto;background:#fff;min-height:100vh}
 .top{position:sticky;top:0;background:#fff;padding:14px;border-bottom:1px solid #e4e6eb;font-size:20px;font-weight:800}
 .item{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #f0f2f5;align-items:flex-start}
 .item.unread{background:#e7f0ff}
@@ -24,6 +25,11 @@ body{background:#f0f2f5}
 .reject{background:#e4e6eb;color:#050505}
 .empty{padding:40px 20px;text-align:center;color:#65676b}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#050505;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:200}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:20}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px;position:relative}
+.bottom-nav a.active{color:#6a0dad}
+.bottom-nav svg{width:24px;height:24px;fill:currentColor}
+.alerts-badge{display:none;position:absolute;top:-4px;right:calc(50% - 22px);background:#e41e3f;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;align-items:center;justify-content:center;padding:0 4px;z-index:2}
 </style>
 </head>
 <body>
@@ -32,6 +38,15 @@ body{background:#f0f2f5}
 <div id="list"></div>
 <div id="empty" class="empty" style="display:none">No notifications yet</div>
 </div>
+
+<div class="bottom-nav">
+<a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+<a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
+<a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
+<a href="alerts.html" class="active"><span class="alerts-badge">0</span><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
+<a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
@@ -58,6 +73,9 @@ async function handleRequest(notifId, fromUid, accept, btn){
     await myRef.update({ friends:myFriends, friendsCount:myFriends.length, friendRequests:myRequests });
     await fromRef.update({ friends:otherFriends, friendsCount:otherFriends.length, sentRequests:otherSent });
     await db.collection("notifications").doc(notifId).update({ type: accept ? "friend_accepted" : "friend_rejected", text: accept ? "You accepted the friend request" : "You rejected the friend request", isRead:true });
+    if(accept && typeof sendNotification === "function"){
+      sendNotification(fromUid, "friend_accepted", "accepted your friend request");
+    }
     showToast(accept ? "Request accepted" : "Request rejected");
   }catch(err){ showToast("Error: " + err.message); btn.disabled = false; }
 }
@@ -65,6 +83,7 @@ async function handleRequest(notifId, fromUid, accept, btn){
 auth.onAuthStateChanged(function(user){
   if(!user){ location.href = "login.html"; return; }
   myUid = user.uid; myName = user.displayName || "User"; myPhoto = user.photoURL || "";
+  if(typeof listenAlertsBadge === "function") listenAlertsBadge();
 
   db.collection("notifications").where("toUid","==",myUid).orderBy("createdAt","desc").limit(50)
   .onSnapshot(function(snap){
@@ -106,6 +125,7 @@ auth.onAuthStateChanged(function(user){
   });
 });
 </script>
+<script src="notify.js"></script>
 <script src="profile.js"></script>
 </body>
 </html>
