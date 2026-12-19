@@ -1,9 +1,49 @@
-// comment.js - Part 1 - Open + Load + Show
-
+// comment.js
 let commentUnsub = null;
 
-// 1. Comment button dabane pe modal 95% kholo
-document.addEventListener("click", function(e){
+function ensureCommentModal(){
+  var modal = document.getElementById("commentModal");
+  if(!modal){
+    modal = document.createElement("div");
+    modal.id = "commentModal";
+    modal.innerHTML =
+      '<div class="sheet" id="commentSheet">' +
+        '<div class="sheet-head">Comments <span id="commentCloseBtn">✕</span></div>' +
+        '<div class="c-list" id="commentList"></div>' +
+        '<div class="c-input"><input id="commentInput" placeholder="Write a comment..."><button id="commentSendBtn">Post</button></div>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+
+  // Har page pe zabardasti 95% karo, chahe CSS kuch bhi ho
+  modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:none;align-items:flex-end;justify-content:center";
+  var sheet = modal.querySelector(".sheet, .c-sheet") || modal.firstElementChild;
+  if(sheet){
+    sheet.style.cssText = "background:#fff;width:100%;max-width:420px;height:95vh;height:95dvh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden";
+  }
+  var list = document.getElementById("commentList");
+  if(list) list.style.cssText = "flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px";
+  return modal;
+}
+
+function openCommentModal(){
+  var modal = ensureCommentModal();
+  modal.classList.add("open");
+  modal.style.display = "flex";
+}
+
+function closeCommentModal(){
+  var modal = document.getElementById("commentModal");
+  if(modal){
+    modal.classList.remove("open");
+    modal.style.display = "none";
+  }
+  if(commentUnsub){ commentUnsub(); commentUnsub = null; }
+  currentPostId = "";
+}
+
+// 1. Comment button dabane pe 95% kholo, har page pe
+document.addEventListener("click", async function(e){
   var btn = e.target.closest('[data-action="comment"]');
   if(!btn) return;
 
@@ -11,22 +51,32 @@ document.addEventListener("click", function(e){
   if(!postId) return;
 
   currentPostId = postId;
-  var modal = document.getElementById("commentModal");
-  modal.classList.add("open");
+  openCommentModal();
 
-  // Post owner find karo
+  // Post owner dhoondo - Home pe post se, Profile pe Firebase se
+  currentPostOwnerUid = "";
   var postEl = document.querySelector('.post[data-post="'+postId+'"]');
   if(postEl){
     var profileBtn = postEl.querySelector('[data-action="profile"]');
     if(profileBtn) currentPostOwnerUid = profileBtn.getAttribute("data-uid") || "";
   }
+  if(!currentPostOwnerUid && typeof profileUid !== "undefined" && profileUid){
+    currentPostOwnerUid = profileUid;
+  }
+  if(!currentPostOwnerUid){
+    try{
+      var snap = await db.collection("posts").doc(postId).get();
+      var p = snap.data() || {};
+      currentPostOwnerUid = p.uid || p.userId || p.authorId || "";
+    }catch(err){}
+  }
 
   loadComments(postId);
 });
 
-// 2. Modal band karo - X ya bahar click
+// 2. Band karo - X ya bahar click, dono naam chalenge
 document.addEventListener("click", function(e){
-  if(e.target.closest(".sheet-head span")){
+  if(e.target.closest(".sheet-head span") || e.target.closest(".c-head span") || e.target.id === "commentClose" || e.target.id === "commentCloseBtn"){
     closeCommentModal();
   }
   if(e.target.id === "commentModal"){
@@ -34,16 +84,11 @@ document.addEventListener("click", function(e){
   }
 });
 
-function closeCommentModal(){
-  var modal = document.getElementById("commentModal");
-  modal.classList.remove("open");
-  if(commentUnsub){ commentUnsub(); commentUnsub = null; }
-  currentPostId = "";
-}
-
-// 3. Comments load karo - Firebase se live
+// 3. Comments load karo
 function loadComments(postId){
+  ensureCommentModal();
   var list = document.getElementById("commentList");
+  if(!list) return;
   list.innerHTML = "<p style='text-align:center;color:#65676b;font-size:13px'>Loading...</p>";
 
   if(commentUnsub) commentUnsub();
@@ -55,15 +100,15 @@ function loadComments(postId){
       return;
     }
     snap.forEach(function(doc){
-      var c = doc.data();
-      renderOneComment(doc.id, c);
+      renderOneComment(doc.id, doc.data());
     });
   });
 }
 
-// 4. Ek comment dikhao - Delete + Edit Rules
+// 4. Ek comment dikhao
 function renderOneComment(commentId, c){
   var list = document.getElementById("commentList");
+  if(!list) return;
   var name = c.username || c.userName || c.name || "User";
   var photo = c.userPhoto || c.photoURL || "";
   var text = c.text || "";
@@ -75,92 +120,91 @@ function renderOneComment(commentId, c){
   div.className = "c-item";
   div.setAttribute("data-comment", commentId);
   div.setAttribute("data-uid", uid);
+  div.style.cssText = "display:flex;gap:8px";
 
-  var ava = '<div class="c-ava">' + name.charAt(0).toUpperCase() + '</div>';
-  if(photo) ava = '<div class="c-ava"><img src="'+photo+'"></div>';
+  var ava = '<div class="c-ava" style="width:32px;height:32px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;overflow:hidden">' + name.charAt(0).toUpperCase() + '</div>';
+  if(photo) ava = '<div class="c-ava" style="width:32px;height:32px;border-radius:50%;background:#6a0dad;flex-shrink:0;overflow:hidden"><img src="'+photo+'" style="width:100%;height:100%;object-fit:cover"></div>';
 
-  // RULES:
-  // Comment Owner = Edit + Delete
-  // Post Owner Only = Delete Only
-  // Both Owner = Edit + Delete
-  // Other = No Button
   var actions = "";
   if(isMine){
-    actions = '<div class="c-actions show"><button data-c-action="edit" data-id="'+commentId+'">Edit</button><button class="del" data-c-action="delete" data-id="'+commentId+'">Delete</button></div>';
+    actions = '<div class="c-actions show" style="display:flex;gap:6px;margin-top:6px"><button data-c-action="edit" data-id="'+commentId+'">Edit</button><button class="del" data-c-action="delete" data-id="'+commentId+'">Delete</button></div>';
   } else if(isPostOwner){
-    actions = '<div class="c-actions show"><button class="del" data-c-action="delete" data-id="'+commentId+'">Delete</button></div>';
-  } else {
-    actions = "";
+    actions = '<div class="c-actions show" style="display:flex;gap:6px;margin-top:6px"><button class="del" data-c-action="delete" data-id="'+commentId+'">Delete</button></div>';
   }
 
-  div.innerHTML = ava + '<div class="c-wrap"><div class="c-bubble"><b>'+escapeHtml(name)+'</b><br><span class="c-text">'+escapeHtml(text)+'</span></div>'+actions+'</div>';
-
+  div.innerHTML = ava + '<div class="c-wrap" style="flex:1"><div class="c-bubble" style="background:#f0f2f5;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4"><b>'+escapeHtml(name)+'</b><br><span class="c-text">'+escapeHtml(text)+'</span></div>'+actions+'</div>';
   list.appendChild(div);
 }
-// comment.js - Part 2 - Send + Delete + Edit
 
-// 5. Comment bhejo - Button ek dafa hi dabega loading ke dauran
-var sendBtn = document.getElementById("commentSendBtn");
-var commentInput = document.getElementById("commentInput");
+// 5. Comment bhejo + notification bhejo
+document.addEventListener("click", async function(e){
+  var sendBtn = e.target.closest("#commentSendBtn");
+  if(!sendBtn) return;
+  if(isSendingComment) return;
+  if(!currentPostId) return;
+  if(!myUid){ showToast("Login first"); return; }
 
-if(sendBtn){
-  sendBtn.addEventListener("click", async function(){
-    if(isSendingComment) return;
-    if(!currentPostId) return;
-    if(!myUid){ showToast("Login first"); return; }
+  var commentInput = document.getElementById("commentInput");
+  var text = commentInput.value.trim();
+  if(!text) return;
 
-    var text = commentInput.value.trim();
-    if(!text) return;
+  var postId = currentPostId;
+  isSendingComment = true;
+  sendBtn.disabled = true;
+  sendBtn.innerText = "Posting...";
+  commentInput.disabled = true;
 
-    isSendingComment = true;
-    sendBtn.disabled = true;
-    sendBtn.innerText = "Posting...";
-    commentInput.disabled = true;
+  try{
+    var ref = await db.collection("posts").doc(postId).collection("comments").add({
+      text: text,
+      uid: myUid,
+      username: myName || "User",
+      userPhoto: myPhoto || "",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
 
-    try{
-      await db.collection("posts").doc(currentPostId).collection("comments").add({
-        text: text,
-        uid: myUid,
-        username: myName || "User",
-        userPhoto: myPhoto || "",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+    await db.collection("posts").doc(postId).update({
+      commentsCount: firebase.firestore.FieldValue.increment(1)
+    });
 
-      await db.collection("posts").doc(currentPostId).update({
-        commentsCount: firebase.firestore.FieldValue.increment(1)
-      });
-
-      commentInput.value = "";
-
-    }catch(err){
-      showToast("Try again");
-      console.log(err);
+    // Post wale ko notification, apni post pe nahi jayegi
+    if(typeof sendNotification === "function"){
+      var ownerUid = currentPostOwnerUid;
+      if(!ownerUid){
+        var snap = await db.collection("posts").doc(postId).get();
+        var p = snap.data() || {};
+        ownerUid = p.uid || p.userId || p.authorId || "";
+      }
+      sendNotification(ownerUid, "comment", "commented on your post", postId, ref.id);
     }
 
-    isSendingComment = false;
-    sendBtn.disabled = false;
-    sendBtn.innerText = "Post";
-    commentInput.disabled = false;
-    commentInput.focus();
-  });
-}
+    commentInput.value = "";
+  }catch(err){
+    showToast("Try again");
+    console.log(err);
+  }
 
-if(commentInput){
-  commentInput.addEventListener("keydown", function(e){
-    if(e.key === "Enter" && !isSendingComment){
-      sendBtn.click();
-    }
-  });
-}
+  isSendingComment = false;
+  sendBtn.disabled = false;
+  sendBtn.innerText = "Post";
+  commentInput.disabled = false;
+  commentInput.focus();
+});
 
-// 6. Delete + Edit button - Active Working
+document.addEventListener("keydown", function(e){
+  if(e.target.id === "commentInput" && e.key === "Enter" && !isSendingComment){
+    var btn = document.getElementById("commentSendBtn");
+    if(btn) btn.click();
+  }
+});
+
+// 6. Delete + Edit
 document.addEventListener("click", async function(e){
   var delBtn = e.target.closest('[data-c-action="delete"]');
   var editBtn = e.target.closest('[data-c-action="edit"]');
   var saveBtn = e.target.closest('[data-c-action="save-edit"]');
   var cancelBtn = e.target.closest('[data-c-action="cancel-edit"]');
 
-  // DELETE - Comment Owner ya Post Owner dono kar sakte hain
   if(delBtn){
     var cid = delBtn.getAttribute("data-id");
     var item = document.querySelector('[data-comment="'+cid+'"]');
@@ -179,20 +223,17 @@ document.addEventListener("click", async function(e){
     return;
   }
 
-  // EDIT - Sirf Comment Owner
   if(editBtn){
     var cid2 = editBtn.getAttribute("data-id");
     var item2 = document.querySelector('[data-comment="'+cid2+'"]');
     var commentUid2 = item2.getAttribute("data-uid") || "";
     if(commentUid2 !== myUid){ showToast("Not allowed"); return; }
-    var textEl = item2.querySelector(".c-text");
-    var oldText = textEl.innerText;
+    var oldText = item2.querySelector(".c-text").innerText;
     var bubble = item2.querySelector(".c-bubble");
     bubble.innerHTML = '<input class="c-edit-input" value="'+escapeHtml(oldText)+'"><div style="display:flex;gap:6px;margin-top:6px"><button data-c-action="save-edit" data-id="'+cid2+'">Save</button><button data-c-action="cancel-edit" data-id="'+cid2+'">Cancel</button></div>';
     return;
   }
 
-  // SAVE EDIT
   if(saveBtn){
     var cid3 = saveBtn.getAttribute("data-id");
     var item3 = document.querySelector('[data-comment="'+cid3+'"]');
@@ -205,7 +246,6 @@ document.addEventListener("click", async function(e){
     return;
   }
 
-  // CANCEL EDIT
   if(cancelBtn){
     loadComments(currentPostId);
     return;
