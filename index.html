@@ -50,9 +50,10 @@ a{text-decoration:none;color:inherit}
 .fb-bar button.saved{color:#6a0dad}
 .fb-bar button.saved svg{fill:#6a0dad;stroke:#6a0dad}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:20}
-.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px;position:relative}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
+.alerts-badge{display:none;position:absolute;top:-4px;right:calc(50% - 22px);background:#e41e3f;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;align-items:center;justify-content:center;padding:0 4px;z-index:2}
 .load-more{text-align:center;padding:20px;color:#65676b;font-size:14px}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#050505;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:100;display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:50;align-items:flex-end;justify-content:center}
@@ -88,7 +89,7 @@ a{text-decoration:none;color:inherit}
 <a href="index.html" class="active"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
 <a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
-<a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
+<a href="alerts.html"><span class="alerts-badge">0</span><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
 <a href="profile.html"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
 <div class="toast" id="toast">Link copied</div>
@@ -140,16 +141,51 @@ function startFeed(){
   });
 }
 auth.onAuthStateChanged(async (user)=>{
-  if(user){ myUid=user.uid; myName=localStorage.getItem("mulberry_username")||user.displayName||"M"; var savedPic=getLocalPic()||user.photoURL||""; if(!savedPic){ try{ var doc=await db.collection("users").doc(user.uid).get(); if(doc.exists) savedPic=doc.data().photoURL||doc.data().profilePic||doc.data().photo||""; }catch(e){} } myPhoto=savedPic; var mini=document.getElementById("miniAvatar"); if(savedPic) mini.innerHTML='<img src="'+savedPic+'">'; else mini.innerText=myName.charAt(0).toUpperCase(); try{ var udoc=await db.collection("users").doc(user.uid).get(); if(udoc.exists){ if(udoc.data().savedPosts){ udoc.data().savedPosts.forEach(function(pid){ mySaved.add(pid); }); } if(udoc.data().following){ udoc.data().following.forEach(function(fid){ myFollowing.add(fid); }); } } }catch(e){} }
+  if(user){ myUid=user.uid; myName=localStorage.getItem("mulberry_username")||user.displayName||"M"; var savedPic=getLocalPic()||user.photoURL||""; if(!savedPic){ try{ var doc=await db.collection("users").doc(user.uid).get(); if(doc.exists) savedPic=doc.data().photoURL||doc.data().profilePic||doc.data().photo||""; }catch(e){} } myPhoto=savedPic; var mini=document.getElementById("miniAvatar"); if(savedPic) mini.innerHTML='<img src="'+savedPic+'">'; else mini.innerText=myName.charAt(0).toUpperCase(); try{ var udoc=await db.collection("users").doc(user.uid).get(); if(udoc.exists){ if(udoc.data().savedPosts){ udoc.data().savedPosts.forEach(function(pid){ mySaved.add(pid); }); } if(udoc.data().following){ udoc.data().following.forEach(function(fid){ myFollowing.add(fid); }); } } }catch(e){} if(typeof listenAlertsBadge==="function") listenAlertsBadge(); }
   startFeed();
 });
 </script>
+<script src="notify.js"></script>
 <script src="like.js"></script>
 <script src="follow.js"></script>
 <script src="comment.js"></script>
 <script src="share.js"></script>
 <script src="save.js"></script>
 <script src="profile.js"></script>
-  <script src="friend.js"></script>
+<script src="friend.js"></script>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var openPost = params.get("openPost");
+  var openComment = params.get("openComment");
+  if(!openPost) return;
+  var tries = 0;
+  var timer = setInterval(function(){
+    tries++;
+    var btn = document.querySelector('[data-action="comment"][data-post="'+openPost+'"]');
+    if(btn){
+      clearInterval(timer);
+      btn.scrollIntoView({ behavior:"smooth", block:"center" });
+      setTimeout(function(){ btn.click(); }, 600);
+      if(openComment){
+        var tries2 = 0;
+        var timer2 = setInterval(function(){
+          tries2++;
+          var c = document.querySelector('[data-comment="'+openComment+'"], [data-comment-id="'+openComment+'"], [data-id="'+openComment+'"]');
+          if(c){
+            clearInterval(timer2);
+            c.scrollIntoView({ behavior:"smooth", block:"center" });
+            c.style.background = "#fff3cd";
+            c.style.borderRadius = "12px";
+            setTimeout(function(){ c.style.background = ""; }, 3000);
+          }
+          if(tries2 > 20) clearInterval(timer2);
+        }, 500);
+      }
+    }
+    if(tries > 20) clearInterval(timer);
+  }, 500);
+})();
+</script>
 </body>
-                                                                                                                </html>
+</html>
