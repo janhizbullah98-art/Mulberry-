@@ -139,6 +139,8 @@ auth.onAuthStateChanged(async user => {
       snap.forEach(d => chats[d.id] = d.data());
       renderList();
       if(openChatId) markRead(openChatId);
+    }, err => {
+      listEl.innerHTML = '<div class="empty">Error: ' + esc(err.message) + '</div>';
     });
 
   renderList();
@@ -174,7 +176,8 @@ function renderList(){
                           : '<div class="ava">' + esc(r.f.name.charAt(0).toUpperCase()) + '</div>';
     let last = r.c.lastMessage || "Say hello 👋";
     if(r.c.lastSender === myUid && r.c.lastMessage) last = "You: " + last;
-    const badge = r.unread ? '<span class="badge">' + (r.unread > 99 ? "99+" : r.unread) + '</span>' : "";
+    const badge = r.unread
+      ? '<span class="badge">' + (r.unread > 9 ? "9+" : r.unread) + '</span>' : "";
     return '<div class="row" onclick="openChat(\'' + r.f.id + '\')">' + ava +
       '<div class="info">' +
         '<div class="name">' + esc(r.f.name) +
@@ -243,12 +246,13 @@ function renderMsg(m){
   return '<div class="' + cls + '">' + esc(m.text) +
     '<small>' + msgTime(m.createdAt) + '</small></div>';
 }
-let playing = null;
+let playing = null, playingBtn = null;
 function playVoice(btn, url){
-  if(playing){ playing.pause(); playing = null; btn.innerText = "▶"; return; }
+  if(playing){ playing.pause(); playing = null; if(playingBtn) playingBtn.innerText = "▶"; return; }
   playing = new Audio(url);
+  playingBtn = btn;
   btn.innerText = "⏸";
-  playing.play();
+  playing.play().catch(e => { btn.innerText = "▶"; playing = null; });
   playing.onended = () => { btn.innerText = "▶"; playing = null; };
 }
 
@@ -282,15 +286,17 @@ async function sendMessage(data, preview){
     createdAt: FV.serverTimestamp()
   }, data));
 
-  const upd = {
+  const unread = {};
+  unread[toUid] = FV.increment(1);
+  unread[myUid] = 0;
+
+  await ref.set({
     participants: [myUid, toUid],
     lastMessage: preview,
     lastSender: myUid,
-    lastAt: FV.serverTimestamp()
-  };
-  upd["unread." + toUid] = FV.increment(1);
-  upd["unread." + myUid] = 0;
-  await ref.set(upd, { merge:true });
+    lastAt: FV.serverTimestamp(),
+    unread: unread
+  }, { merge:true });
 
   const notifRef = db.collection("notifications").doc("msg_" + chatId + "_" + toUid);
   const snap = await notifRef.get();
@@ -319,7 +325,7 @@ micBtn.onclick = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
     recorder = new MediaRecorder(stream);
     chunks = [];
-    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
     recorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
       clearInterval(recTimer);
@@ -327,13 +333,25 @@ micBtn.onclick = async () => {
       document.getElementById("recBar").style.display = "none";
       input.style.display = "block";
       const secs = Math.round((Date.now() - recStart) / 1000);
-      if(secs < 1) return;
+      if(secs < 1 || !chunks.length) return;
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-      const path = "voiceMessages/" + openChatId + "/" + Date.now() + ".webm";
-      const snap = await storage.ref(path).put(blob);
-      const url = await snap.ref.getDownloadURL();
       const dur = Math.floor(secs/60) + ":" + String(secs%60).padStart(2,"0");
-      await sendMessage({ type:"voice", audioUrl:url, duration:dur }, "🎤 Voice message");
+      try{
+        const path = "voiceMessages/" + openChatId + "/" + Date.now() + ".webm";
+        const snap = await storage.ref(path).put(blob);
+        const url = await snap.ref.getDownloadURL();
+        await sendMessage({ type:"voice", audioUrl:url, duration:dur }, "🎤 Voice message");
+      }catch(err){
+        console.log("VOICE ERROR", err);
+        if(blob.size > 700000){ alert("Voice message failed: " + err.message); return; }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try{
+            await sendMessage({ type:"voice", audioUrl:reader.result, duration:dur }, "🎤 Voice message");
+          }catch(e2){ alert("Voice message failed: " + e2.message); }
+        };
+        reader.readAsDataURL(blob);
+      }
     };
     recorder.start();
     recStart = Date.now();
