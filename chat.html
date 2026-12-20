@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chats - Mulberry</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+<script src="theme.js?v=4"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:#fff}
+.wrap{max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #e4e6eb;position:sticky;top:0;background:#fff;z-index:10}
+.back{background:none;border:none;font-size:24px;cursor:pointer}
+.top h2{font-size:20px;flex:1}
+.searchbar{display:flex;align-items:center;background:#f0f2f5;border-radius:22px;padding:0 14px;gap:8px;margin:10px 12px}
+.searchbar input{flex:1;background:none;border:none;outline:none;padding:11px 0;font-size:16px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.row:active{background:#f0f2f5}
+.ava{width:52px;height:52px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;flex-shrink:0;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.name{font-weight:600;font-size:16px;display:flex;justify-content:space-between}
+.time{font-size:11px;color:#65676b;font-weight:400}
+.time.unread{color:#6a0dad;font-weight:700}
+.last{color:#65676b;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.last b{color:#050505;font-weight:600}
+.badge{background:#6a0dad;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0}
+.empty{padding:40px 20px;text-align:center;color:#65676b;line-height:1.6}
+#chatView{display:none;flex-direction:column;height:100vh;height:100dvh}
+.chat-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #e4e6eb;background:#fff}
+.chat-head .ava{width:40px;height:40px;font-size:16px}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;background:#f0f2f5;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:75%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.4;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:#6a0dad;color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.msg small{display:block;font-size:10px;opacity:.7;text-align:right;margin-top:2px}
+.voice{display:flex;align-items:center;gap:8px;min-width:180px}
+.voice button{width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,.15);color:inherit;font-size:15px;cursor:pointer;flex-shrink:0}
+.msg.me .voice button{background:rgba(255,255,255,.25)}
+.bars{flex:1;display:flex;align-items:center;gap:2px;height:24px}
+.bars i{flex:1;background:currentColor;opacity:.5;border-radius:2px}
+.inputbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #e4e6eb;background:#fff}
+.inputbar input{flex:1;background:#f0f2f5;border:none;border-radius:22px;padding:12px 16px;font-size:16px;outline:none}
+.round{width:46px;height:46px;border-radius:50%;border:none;background:#6a0dad;color:#fff;font-size:19px;cursor:pointer;flex-shrink:0}
+.round.rec{background:#e41e3f;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#recBar{display:none;flex:1;align-items:center;gap:10px;color:#e41e3f;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="listView">
+    <div class="top">
+      <button class="back" onclick="location.href='index.html'">←</button>
+      <h2>Chats</h2>
+    </div>
+    <div class="searchbar"><span>🔍</span><input id="q" placeholder="Search chats" autocomplete="off"></div>
+    <div id="chatList"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div id="chatView">
+    <div class="chat-head">
+      <button class="back" onclick="closeChat()">←</button>
+      <div class="ava" id="chatAva">U</div>
+      <div class="info"><div class="name" id="chatName">User</div><div class="last" id="chatSub"></div></div>
+    </div>
+    <div id="msgs"></div>
+    <div class="inputbar">
+      <div id="recBar">● <span id="recTime">0:00</span> Recording...</div>
+      <input id="msgInput" placeholder="Message" autocomplete="off">
+      <button class="round" id="micBtn">🎤</button>
+      <button class="round" id="sendBtn" style="display:none">➤</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+let myUid = "", myName = "User", myPhoto = "";
+let friends = [];
+let chats = {};
+let openChatId = "", openFriend = null;
+let unsubMsgs = null, unsubChats = null;
+
+const listEl = document.getElementById("chatList");
+const qEl = document.getElementById("q");
+
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function chatIdFor(uid){ return [myUid, uid].sort().join("_"); }
+function timeText(ts){
+  if(!ts || !ts.toDate) return "";
+  const d = ts.toDate(), now = new Date();
+  if(d.toDateString() === now.toDateString())
+    return d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  if(d.toDateString() === y.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], {day:"numeric", month:"short"});
+}
+function msgTime(ts){
+  if(!ts || !ts.toDate) return "";
+  return ts.toDate().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+}
+
+auth.onAuthStateChanged(async user => {
+  if(!user){ location.href = "index.html"; return; }
+  myUid = user.uid;
+  const me = await db.collection("users").doc(myUid).get();
+  const myData = me.exists ? me.data() : {};
+  myName = myData.username || myData.name || user.displayName || "User";
+  myPhoto = myData.photoURL || myData.profilePic || myData.photo || "";
+
+  const friendIds = myData.friends || [];
+  if(!friendIds.length){
+    listEl.innerHTML = '<div class="empty">No friends yet<br>Add friends first, then chat here</div>';
+    return;
+  }
+  const docs = await Promise.all(friendIds.map(id => db.collection("users").doc(id).get()));
+  friends = docs.filter(d => d.exists).map(d => {
+    const u = d.data();
+    return { id:d.id, name:u.username || u.name || "User",
+             photo:u.photoURL || u.profilePic || u.photo || u.avatar || "" };
+  });
+
+  unsubChats = db.collection("chats")
+    .where("participants", "array-contains", myUid)
+    .onSnapshot(snap => {
+      chats = {};
+      snap.forEach(d => chats[d.id] = d.data());
+      renderList();
+      if(openChatId) markRead(openChatId);
+    });
+
+  renderList();
+
+  const uid = new URLSearchParams(location.search).get("uid");
+  if(uid){
+    const f = friends.find(x => x.id === uid);
+    if(f) openChat(f.id);
+  }
+});
+
+qEl.addEventListener("input", renderList);
+
+function renderList(){
+  const q = qEl.value.trim().toLowerCase();
+  let rows = friends.map(f => {
+    const c = chats[chatIdFor(f.id)] || {};
+    return { f:f, c:c,
+      unread:(c.unread && c.unread[myUid]) || 0,
+      lastAt:c.lastAt && c.lastAt.toMillis ? c.lastAt.toMillis() : 0 };
+  });
+  if(q) rows = rows.filter(r =>
+    r.f.name.toLowerCase().includes(q) ||
+    (r.c.lastMessage || "").toLowerCase().includes(q));
+  rows.sort((a,b) => b.lastAt - a.lastAt);
+
+  if(!rows.length){
+    listEl.innerHTML = '<div class="empty">No chats found</div>';
+    return;
+  }
+  listEl.innerHTML = rows.map(r => {
+    const ava = r.f.photo ? '<div class="ava"><img src="' + r.f.photo + '"></div>'
+                          : '<div class="ava">' + esc(r.f.name.charAt(0).toUpperCase()) + '</div>';
+    let last = r.c.lastMessage || "Say hello 👋";
+    if(r.c.lastSender === myUid && r.c.lastMessage) last = "You: " + last;
+    const badge = r.unread ? '<span class="badge">' + (r.unread > 99 ? "99+" : r.unread) + '</span>' : "";
+    return '<div class="row" onclick="openChat(\'' + r.f.id + '\')">' + ava +
+      '<div class="info">' +
+        '<div class="name">' + esc(r.f.name) +
+          '<span class="time' + (r.unread ? " unread" : "") + '">' + timeText(r.c.lastAt) + '</span></div>' +
+        '<div class="last">' + (r.unread ? "<b>" + esc(last) + "</b>" : "<span>" + esc(last) + "</span>") + badge + '</div>' +
+      '</div></div>';
+  }).join("");
+}
+
+function openChat(uid){
+  openFriend = friends.find(f => f.id === uid);
+  if(!openFriend) return;
+  openChatId = chatIdFor(uid);
+  document.getElementById("listView").style.display = "none";
+  document.getElementById("chatView").style.display = "flex";
+  document.getElementById("chatName").innerText = openFriend.name;
+  document.getElementById("chatSub").innerText = "@" + openFriend.name;
+  const ava = document.getElementById("chatAva");
+  ava.innerHTML = openFriend.photo ? '<img src="' + openFriend.photo + '">'
+                                   : esc(openFriend.name.charAt(0).toUpperCase());
+
+  markRead(openChatId);
+
+  const msgsEl = document.getElementById("msgs");
+  msgsEl.innerHTML = "";
+  if(unsubMsgs) unsubMsgs();
+  unsubMsgs = db.collection("chats").doc(openChatId)
+    .collection("messages").orderBy("createdAt", "asc").limit(200)
+    .onSnapshot(snap => {
+      msgsEl.innerHTML = snap.docs.map(d => renderMsg(d.data())).join("");
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+      markRead(openChatId);
+    });
+}
+function closeChat(){
+  openChatId = ""; openFriend = null;
+  if(unsubMsgs) unsubMsgs();
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("listView").style.display = "block";
+  renderList();
+}
+
+async function markRead(chatId){
+  if(!chatId || !myUid) return;
+  const c = chats[chatId];
+  if(c && c.unread && c.unread[myUid]){
+    const upd = {}; upd["unread." + myUid] = 0;
+    db.collection("chats").doc(chatId).update(upd).catch(()=>{});
+  }
+  db.collection("notifications").doc("msg_" + chatId + "_" + myUid)
+    .delete().catch(()=>{});
+}
+
+function renderMsg(m){
+  const mine = m.senderId === myUid;
+  const cls = mine ? "msg me" : "msg them";
+  if(m.type === "voice"){
+    let bars = "";
+    for(let i=0;i<22;i++) bars += '<i style="height:' + (6 + Math.abs(Math.sin(i*1.7))*16) + 'px"></i>';
+    return '<div class="' + cls + '"><div class="voice">' +
+      '<button onclick="playVoice(this,\'' + m.audioUrl + '\')">▶</button>' +
+      '<div class="bars">' + bars + '</div>' +
+      '<span style="font-size:12px">' + (m.duration || "") + '</span></div>' +
+      '<small>' + msgTime(m.createdAt) + '</small></div>';
+  }
+  return '<div class="' + cls + '">' + esc(m.text) +
+    '<small>' + msgTime(m.createdAt) + '</small></div>';
+}
+let playing = null;
+function playVoice(btn, url){
+  if(playing){ playing.pause(); playing = null; btn.innerText = "▶"; return; }
+  playing = new Audio(url);
+  btn.innerText = "⏸";
+  playing.play();
+  playing.onended = () => { btn.innerText = "▶"; playing = null; };
+}
+
+const input = document.getElementById("msgInput");
+const sendBtn = document.getElementById("sendBtn");
+const micBtn = document.getElementById("micBtn");
+
+input.addEventListener("input", () => {
+  const has = input.value.trim().length > 0;
+  sendBtn.style.display = has ? "block" : "none";
+  micBtn.style.display = has ? "none" : "block";
+});
+input.addEventListener("keydown", e => { if(e.key === "Enter") sendText(); });
+sendBtn.onclick = sendText;
+
+async function sendText(){
+  const text = input.value.trim();
+  if(!text || !openFriend) return;
+  input.value = "";
+  sendBtn.style.display = "none"; micBtn.style.display = "block";
+  await sendMessage({ type:"text", text:text }, text);
+}
+
+async function sendMessage(data, preview){
+  const chatId = openChatId, toUid = openFriend.id;
+  const FV = firebase.firestore.FieldValue;
+  const ref = db.collection("chats").doc(chatId);
+
+  await ref.collection("messages").add(Object.assign({
+    senderId: myUid,
+    createdAt: FV.serverTimestamp()
+  }, data));
+
+  const upd = {
+    participants: [myUid, toUid],
+    lastMessage: preview,
+    lastSender: myUid,
+    lastAt: FV.serverTimestamp()
+  };
+  upd["unread." + toUid] = FV.increment(1);
+  upd["unread." + myUid] = 0;
+  await ref.set(upd, { merge:true });
+
+  const notifRef = db.collection("notifications").doc("msg_" + chatId + "_" + toUid);
+  const snap = await notifRef.get();
+  const count = (snap.exists ? (snap.data().count || 0) : 0) + 1;
+  await notifRef.set({
+    type: "message",
+    chatId: chatId,
+    toUid: toUid,
+    fromUid: myUid,
+    fromName: myName,
+    fromPhoto: myPhoto,
+    count: count,
+    text: "sent you " + count + (count === 1 ? " unread message" : " unread messages"),
+    postId: "",
+    commentId: "",
+    isRead: false,
+    createdAt: FV.serverTimestamp()
+  }, { merge:true });
+}
+
+let recorder = null, chunks = [], recStart = 0, recTimer = null;
+
+micBtn.onclick = async () => {
+  if(recorder && recorder.state === "recording"){ recorder.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    recorder = new MediaRecorder(stream);
+    chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearInterval(recTimer);
+      micBtn.classList.remove("rec"); micBtn.innerText = "🎤";
+      document.getElementById("recBar").style.display = "none";
+      input.style.display = "block";
+      const secs = Math.round((Date.now() - recStart) / 1000);
+      if(secs < 1) return;
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      const path = "voiceMessages/" + openChatId + "/" + Date.now() + ".webm";
+      const snap = await storage.ref(path).put(blob);
+      const url = await snap.ref.getDownloadURL();
+      const dur = Math.floor(secs/60) + ":" + String(secs%60).padStart(2,"0");
+      await sendMessage({ type:"voice", audioUrl:url, duration:dur }, "🎤 Voice message");
+    };
+    recorder.start();
+    recStart = Date.now();
+    micBtn.classList.add("rec"); micBtn.innerText = "⏹";
+    input.style.display = "none";
+    document.getElementById("recBar").style.display = "flex";
+    recTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - recStart) / 1000);
+      document.getElementById("recTime").innerText =
+        Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+    }, 500);
+  }catch(e){
+    alert("Microphone permission needed");
+  }
+};
+</script>
+</body>
+</html>
