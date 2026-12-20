@@ -36,9 +36,10 @@ a{text-decoration:none;color:inherit}
 .video-badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:10px}
 .empty-text{padding:30px 20px;text-align:center;color:#65676b;font-size:14px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e6eb;display:flex;padding:8px 0;z-index:10}
-.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#65676b;gap:2px;position:relative}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
+.alerts-badge{display:none;position:absolute;top:-4px;right:calc(50% - 22px);background:#e41e3f;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;align-items:center;justify-content:center;padding:0 4px;z-index:2}
 .viewer{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
 .viewer.show{display:flex}
 .viewer-top{display:flex;justify-content:space-between;align-items:center;padding:14px;color:#fff}
@@ -60,16 +61,19 @@ a{text-decoration:none;color:inherit}
 .urow .uava{width:38px;height:38px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
 .urow .uava img{width:100%;height:100%;object-fit:cover}
 .urow b{font-size:14px}.urow small{color:#65676b;font-size:12px;display:block}
-.cbox{display:flex;gap:8px;padding:10px;background:#111}
-.cbox input{flex:1;background:#222;border:none;color:#fff;padding:10px;border-radius:20px;outline:none}
-.cbox button{border:none;background:#6a0dad;color:#fff;padding:0 14px;border-radius:20px;font-weight:700}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:14px;font-weight:700;border-bottom:1px solid #e4e6eb}
+.sheet-head span{cursor:pointer;font-size:18px}
+.c-input{display:flex;gap:8px;padding:10px;border-top:1px solid #e4e6eb}
+.c-input input{flex:1;background:#f0f2f5;border:none;padding:10px 14px;border-radius:20px;outline:none}
+.c-input button{border:none;background:#6a0dad;color:#fff;padding:0 16px;border-radius:20px;font-weight:700;cursor:pointer}
+.c-actions button{border:none;background:#e4e6eb;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer}
+.c-actions button.del{background:#ffe7ec;color:#e41e3f}
+.c-edit-input{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;outline:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="topbar">
-<button class="menu-btn" onclick="openMenu()">☰</button>
-</div>
+<div class="topbar"><button class="menu-btn" onclick="openMenu()">☰</button></div>
 <div class="profile">
 <div class="avatar" id="avatar">M</div>
 <div class="username" id="username">Loading...</div>
@@ -85,24 +89,15 @@ a{text-decoration:none;color:inherit}
 <div id="tab-reels" onclick="switchTab('reels')">Reels</div>
 <div id="tab-saved" onclick="switchTab('saved')">Saved</div>
 </div>
-<div id="section-posts">
-<div class="grid" id="grid-posts"></div>
-<div class="empty-text" id="empty-posts" style="display:none">No posts yet. Tap + to create!</div>
-</div>
-<div id="section-reels" style="display:none">
-<div class="grid" id="grid-reels"></div>
-<div class="empty-text" id="empty-reels" style="display:none">No reels yet. Tap + to create!</div>
-</div>
-<div id="section-saved" style="display:none">
-<div class="grid" id="grid-saved"></div>
-<div class="empty-text" id="empty-saved">Nothing saved yet</div>
-</div>
+<div id="section-posts"><div class="grid" id="grid-posts"></div><div class="empty-text" id="empty-posts" style="display:none">No posts yet. Tap + to create!</div></div>
+<div id="section-reels" style="display:none"><div class="grid" id="grid-reels"></div><div class="empty-text" id="empty-reels" style="display:none">No reels yet. Tap + to create!</div></div>
+<div id="section-saved" style="display:none"><div class="grid" id="grid-saved"></div><div class="empty-text" id="empty-saved">Nothing saved yet</div></div>
 </div>
 <div class="bottom-nav">
 <a href="index.html"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
 <a href="reels.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Reels</a>
 <a href="create.html"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Create</a>
-<a href="alerts.html"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
+<a href="alerts.html"><span class="alerts-badge">0</span><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</a>
 <a href="profile.html" class="active"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>Profile</a>
 </div>
 <div class="viewer" id="viewer">
@@ -110,8 +105,6 @@ a{text-decoration:none;color:inherit}
 <div class="viewer-media" id="viewerMedia"></div>
 <div class="viewer-cap" id="viewerCap"></div>
 <div class="viewer-actions" id="viewerActions"></div>
-<div id="viewerComments" style="background:#111;color:#fff;padding:0 14px 10px;max-height:180px;overflow:auto"></div>
-<div class="cbox"><input id="viewerCommentInput" placeholder="Write a comment..."><button onclick="sendViewerComment()">Post</button></div>
 </div>
 <div class="list-modal" id="listModal"><div class="list-sheet"><div class="list-head"><span id="listTitle">Following</span><span onclick="closeMyList()">✕</span></div><div class="list-body" id="listBody"></div></div></div>
 <div id="menuOverlay" onclick="closeMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:50"></div>
@@ -123,7 +116,7 @@ a{text-decoration:none;color:inherit}
 <div style="height:1px;background:#eee;margin:12px 20px"></div>
 <button onclick="doLogout()" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;background:none;border:none;text-align:left;cursor:pointer"><span><b style="font-size:15px;display:block;color:#e11d48">Log Out</b><span style="font-size:12px;color:#888">Sign Out</span></span></button>
 </div>
-
+<div id="toast" style="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#050505;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:1000"></div>
 <script>
 (function(){ var n=localStorage.getItem("mulberry_username"); if(n) document.getElementById("username").innerText="@"+n; var b=localStorage.getItem("mulberry_bio"); if(b) document.getElementById("bio").innerText=b; var p=localStorage.getItem("mulberry_photo"); if(p) document.getElementById("avatar").innerHTML='<img src="'+p+'">'; })();
 const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
@@ -131,9 +124,12 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(); const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 let allPosts=[]; let myUid=""; let myData=null; let curViewerIdx=-1; let curViewerPost=null; let curViewerId="";
+let myName="User"; let myPhoto=""; let profileUid="";
+let currentPostId=""; let currentPostOwnerUid=""; let isSendingComment=false;
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function escapeHtml(s){ return esc(s); }
+function showToast(msg){ var t=document.getElementById("toast"); t.innerText=msg; t.style.display="block"; setTimeout(function(){ t.style.display="none"; },2000); }
 async function askUsername(user){ while(true){ var u=prompt("Choose your Username:",""); if(!u) continue; u=u.trim(); if(u.length<3){alert("Minimum 3 letters");continue;} if(u.includes(" ")){alert("No spaces allowed");continue;} var check=await db.collection("usernames").doc(u.toLowerCase()).get(); if(check.exists){alert("This username is already taken!");continue;} await db.collection("usernames").doc(u.toLowerCase()).set({uid:user.uid,username:u,email:user.email}); await db.collection("users").doc(user.uid).set({username:u,email:user.email},{merge:true}); await user.updateProfile({displayName:u}); localStorage.setItem("mulberry_username",u); return u; } }
-// === LIST WALA HISSA - NUMBER + BUTTON + CLICKABLE ===
 async function openMyList(type){
   if(!myUid) return;
   document.getElementById("listTitle").innerText=type.charAt(0).toUpperCase()+type.slice(1);
@@ -144,8 +140,8 @@ async function openMyList(type){
     let uid=ids[i]; let name="User"; let pic="";
     try{ let d=await db.collection("users").doc(uid).get(); if(d.exists){ let u=d.data(); name=u.username||u.name||"User"; pic=u.photoURL||u.profilePic||u.photo||""; } }catch(e){}
     let row=document.createElement("div"); row.className="urow";
-    let btnHtml=""; let btnAction="";
-    let isFollowing=(myData.following||[]).includes(uid); let isFriend=(myData.friends||[]).includes(uid); let isSent=(myData.sentRequests||[]).includes(uid);
+    let btnHtml="";
+    let isFollowing=(myData.following||[]).includes(uid); let isFriend=(myData.friends||[]).includes(uid);
     if(type==="following"){ btnHtml='<button style="border:none;background:#e4e6eb;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();unfollowFromList(\''+uid+'\',this)">Unfollow</button>'; }
     else if(type==="friends"){ btnHtml='<button style="border:none;background:#e4e6eb;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();unfriendFromList(\''+uid+'\',this)">Unfriend</button>'; }
     else if(type==="followers"){ if(isFriend){} else if(isFollowing){ btnHtml='<button style="border:none;background:#e4e6eb;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();unfollowFromList(\''+uid+'\',this)">Following</button>'; } else { btnHtml='<button style="border:none;background:#6a0dad;color:#fff;padding:7px 14px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer" onclick="event.stopPropagation();followBackFromList(\''+uid+'\',this)">Follow Back</button>'; } }
@@ -156,57 +152,33 @@ async function openMyList(type){
 }
 function closeMyList(){ document.getElementById("listModal").classList.remove("open"); }
 function goToUser(uid){ if(uid===myUid) { closeMyList(); return; } location.href="user-profile.html?id="+uid; }
-async function unfollowFromList(uid,btn){
-  if(!confirm("Do you want to unfollow?")) return;
-  await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayRemove(uid)});
-  await db.collection("users").doc(uid).update({followers:firebase.firestore.FieldValue.arrayRemove(myUid)});
-  btn.innerText="Follow"; btn.style.background="#6a0dad"; btn.style.color="#fff";
-  btn.onclick=function(e){ e.stopPropagation(); followBackFromList(uid,btn); };
-}
-async function followBackFromList(uid,btn){
-  await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayUnion(uid)});
-  await db.collection("users").doc(uid).update({followers:firebase.firestore.FieldValue.arrayUnion(myUid)});
-  btn.innerText="Following"; btn.style.background="#e4e6eb"; btn.style.color="#000";
-  btn.onclick=function(e){ e.stopPropagation(); unfollowFromList(uid,btn); };
-}
-async function unfriendFromList(uid,btn){
-  if(!confirm("Do you want to unfriend?")) return;
-  await db.collection("users").doc(myUid).update({friends:firebase.firestore.FieldValue.arrayRemove(uid)});
-  await db.collection("users").doc(uid).update({friends:firebase.firestore.FieldValue.arrayRemove(myUid)});
-  btn.innerText="Add Friend"; btn.style.background="#6a0dad"; btn.style.color="#fff";
-  btn.onclick=function(e){ e.stopPropagation(); addFriendFromList(uid,btn); };
-}
-async function addFriendFromList(uid,btn){
-  await db.collection("users").doc(uid).update({friendRequests:firebase.firestore.FieldValue.arrayUnion(myUid)});
-  await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayUnion(uid)});
-  btn.innerText="Cancel Request"; btn.style.background="#e4e6eb"; btn.style.color="#000";
-  btn.onclick=function(e){ e.stopPropagation(); cancelReqFromList(uid,btn); };
-}
-async function cancelReqFromList(uid,btn){
-  await db.collection("users").doc(uid).update({friendRequests:firebase.firestore.FieldValue.arrayRemove(myUid)});
-  await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayRemove(uid)});
-  btn.innerText="Add Friend"; btn.style.background="#6a0dad"; btn.style.color="#fff";
-  btn.onclick=function(e){ e.stopPropagation(); addFriendFromList(uid,btn); };
-}
+async function unfollowFromList(uid,btn){ if(!confirm("Do you want to unfollow?")) return; await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayRemove(uid)}); await db.collection("users").doc(uid).update({followers:firebase.firestore.FieldValue.arrayRemove(myUid)}); btn.innerText="Follow"; btn.style.background="#6a0dad"; btn.style.color="#fff"; btn.onclick=function(e){ e.stopPropagation(); followBackFromList(uid,btn); }; }
+async function followBackFromList(uid,btn){ await db.collection("users").doc(myUid).update({following:firebase.firestore.FieldValue.arrayUnion(uid)}); await db.collection("users").doc(uid).update({followers:firebase.firestore.FieldValue.arrayUnion(myUid)}); if(typeof sendNotification==="function") sendNotification(uid,"follow","started following you"); btn.innerText="Following"; btn.style.background="#e4e6eb"; btn.style.color="#000"; btn.onclick=function(e){ e.stopPropagation(); unfollowFromList(uid,btn); }; }
+async function unfriendFromList(uid,btn){ if(!confirm("Do you want to unfriend?")) return; await db.collection("users").doc(myUid).update({friends:firebase.firestore.FieldValue.arrayRemove(uid)}); await db.collection("users").doc(uid).update({friends:firebase.firestore.FieldValue.arrayRemove(myUid)}); btn.innerText="Add Friend"; btn.style.background="#6a0dad"; btn.style.color="#fff"; btn.onclick=function(e){ e.stopPropagation(); addFriendFromList(uid,btn); }; }
+async function addFriendFromList(uid,btn){ await db.collection("users").doc(uid).update({friendRequests:firebase.firestore.FieldValue.arrayUnion(myUid)}); await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayUnion(uid)}); if(typeof sendNotification==="function") sendNotification(uid,"friend_request","sent you a friend request"); btn.innerText="Cancel Request"; btn.style.background="#e4e6eb"; btn.style.color="#000"; btn.onclick=function(e){ e.stopPropagation(); cancelReqFromList(uid,btn); }; }
+async function cancelReqFromList(uid,btn){ await db.collection("users").doc(uid).update({friendRequests:firebase.firestore.FieldValue.arrayRemove(myUid)}); await db.collection("users").doc(myUid).update({sentRequests:firebase.firestore.FieldValue.arrayRemove(uid)}); btn.innerText="Add Friend"; btn.style.background="#6a0dad"; btn.style.color="#fff"; btn.onclick=function(e){ e.stopPropagation(); addFriendFromList(uid,btn); }; }
 auth.onAuthStateChanged(async (user)=>{
   if(!user){ window.location.href="login.html"; return; }
-  myUid=user.uid;
+  myUid=user.uid; profileUid=user.uid;
+  myName=localStorage.getItem("mulberry_username")||user.displayName||"User";
+  myPhoto=localStorage.getItem("mulberry_photo")||user.photoURL||"";
+  if(typeof listenAlertsBadge==="function") listenAlertsBadge();
   var username=localStorage.getItem("mulberry_username")||"";
   if(!username||username==="Mulberry"||username==="Mulberry User"){ var doc=await db.collection("users").doc(user.uid).get(); if(doc.exists&&doc.data().username&&doc.data().username!=="Mulberry") username=doc.data().username; else if(user.displayName&&user.displayName!=="Mulberry") username=user.displayName; else username=await askUsername(user); localStorage.setItem("mulberry_username",username); }
+  myName=username;
   document.getElementById("username").innerText="@"+username;
   var avatar=document.getElementById("avatar"); if(user.photoURL) avatar.innerHTML='<img src="'+user.photoURL+'">'; else avatar.innerText=username.charAt(0).toUpperCase();
   var doc2=await db.collection("users").doc(user.uid).get(); if(doc2.exists&&doc2.data().bio) document.getElementById("bio").innerText=doc2.data().bio;
-  if(doc2.exists&&(doc2.data().photoURL||doc2.data().profilePic||doc2.data().photo)){ var sp=doc2.data().photoURL||doc2.data().profilePic||doc2.data().photo||""; if(sp) localStorage.setItem("mulberry_photo",sp); }
+  if(doc2.exists&&(doc2.data().photoURL||doc2.data().profilePic||doc2.data().photo)){ var sp=doc2.data().photoURL||doc2.data().profilePic||doc2.data().photo||""; if(sp){ localStorage.setItem("mulberry_photo",sp); myPhoto=sp; } }
   var savedPhoto=localStorage.getItem("mulberry_photo"); if(savedPhoto) avatar.innerHTML='<img src="'+savedPhoto+'">';
   var savedBio=localStorage.getItem("mulberry_bio"); if(savedBio) document.getElementById("bio").innerText=savedBio;
-  // LIVE NUMBER - Follow / Unfollow karte hi number barhega / kam hoga
   db.collection("users").doc(user.uid).onSnapshot(s=>{ if(!s.exists) return; myData=s.data(); document.getElementById("friendsCount").innerText=(myData.friends||[]).length; document.getElementById("followersCount").innerText=(myData.followers||[]).length; document.getElementById("followingCount").innerText=(myData.following||[]).length; });
   db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{ allPosts=[]; snap.forEach(doc=>{ let d=doc.data(); d._id=doc.id; allPosts.push(d); }); allPosts.reverse(); renderGrids(); loadSaved(); });
 });
-function renderGrids(){
+  function renderGrids(){
   let photos=allPosts.filter(p=>p.type==="photo"||!p.type); let videos=allPosts.filter(p=>p.type==="video"||p.type==="reel");
   let html='<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
-  photos.forEach((p,i)=>{ let idx=allPosts.indexOf(p); html+='<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+(p.media||p.imageUrl||p.image||"")+'"></div>'; });
+  photos.forEach(p=>{ let idx=allPosts.indexOf(p); html+='<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+(p.media||p.imageUrl||p.image||"")+'"></div>'; });
   document.getElementById("grid-posts").innerHTML=html; document.getElementById("empty-posts").style.display=photos.length===0?"block":"none";
   let rhtml='<div class="grid-item create-tile" onclick="window.location.href=\'create.html\'"><div class="plus">+</div><span>Create Now</span></div>';
   videos.forEach(p=>{ let idx=allPosts.indexOf(p); rhtml+='<div class="grid-item" onclick="openViewer('+idx+')"><video src="'+(p.media||p.videoUrl||"")+'" muted></video><span class="video-badge">Reel</span></div>'; });
@@ -224,8 +196,8 @@ function openViewer(idx){
   else document.getElementById("viewerMedia").innerHTML='<img src="'+(p.media||p.imageUrl||p.image||"")+'">';
   document.getElementById("viewerCap").innerText=p.caption||p.text||"";
   let likes=(p.likesCount!==undefined)?p.likesCount:((p.likedBy||[]).length); let comments=p.commentsCount||0; let isLiked=myUid&&(p.likedBy||[]).includes(myUid);
-  document.getElementById("viewerActions").innerHTML='<button id="vLikeBtn" class="'+(isLiked?"liked":"")+'" onclick="toggleViewerLike()">❤️ <span id="vLikeCount">'+likes+'</span></button><button onclick="document.getElementById(\'viewerCommentInput\').focus()">💬 <span id="vCommentCount">'+comments+'</span></button><button onclick="shareViewerPost()">↗ Share</button>';
-  document.getElementById("viewer").classList.add("show"); loadViewerComments();
+  document.getElementById("viewerActions").innerHTML='<button id="vLikeBtn" class="'+(isLiked?"liked":"")+'" onclick="toggleViewerLike()">❤️ <span id="vLikeCount">'+likes+'</span></button><button data-action="comment" data-post="'+curViewerId+'">💬 <span id="vCommentCount">'+comments+'</span></button><button onclick="shareViewerPost()">↗ Share</button>';
+  document.getElementById("viewer").classList.add("show");
 }
 function closeViewer(){ document.getElementById("viewer").classList.remove("show"); document.getElementById("viewerMedia").innerHTML=""; }
 async function toggleViewerLike(){
@@ -234,16 +206,15 @@ async function toggleViewerLike(){
   else { if(!curViewerPost.likedBy) curViewerPost.likedBy=[]; curViewerPost.likedBy.push(myUid); curViewerPost.likesCount=(curViewerPost.likesCount||0)+1; await ref.update({likedBy:firebase.firestore.FieldValue.arrayUnion(myUid),likesCount:firebase.firestore.FieldValue.increment(1)}); }
   document.getElementById("vLikeCount").innerText=curViewerPost.likesCount; document.getElementById("vLikeBtn").classList.toggle("liked",!liked);
 }
-async function loadViewerComments(){ if(!curViewerId) return; let box=document.getElementById("viewerComments"); let snap=await db.collection("posts").doc(curViewerId).collection("comments").orderBy("createdAt","asc").get(); if(snap.empty){ box.innerHTML="<div style='color:#aaa;font-size:13px;padding:10px 0'>No comments yet</div>"; return; } box.innerHTML=""; snap.forEach(d=>{ let c=d.data(); box.innerHTML+='<div style="display:flex;gap:8px;margin-bottom:8px"><b style="font-size:13px">'+esc(c.username||"User")+'</b><span style="font-size:13px">'+esc(c.text||"")+'</span></div>'; }); }
-async function sendViewerComment(){ let inp=document.getElementById("viewerCommentInput"); let txt=inp.value.trim(); if(!txt||!curViewerId) return; await db.collection("posts").doc(curViewerId).collection("comments").add({text:txt,uid:myUid,username:localStorage.getItem("mulberry_username")||"User",photo:"",createdAt:firebase.firestore.FieldValue.serverTimestamp()}); await db.collection("posts").doc(curViewerId).update({commentsCount:firebase.firestore.FieldValue.increment(1)}); curViewerPost.commentsCount=(curViewerPost.commentsCount||0)+1; document.getElementById("vCommentCount").innerText=curViewerPost.commentsCount; inp.value=""; loadViewerComments(); }
 async function shareViewerPost(){ let url=location.origin+"/post.html?id="+curViewerId; if(navigator.share){ try{ await navigator.share({title:"Mulberry",text:"Check this post",url:url}); }catch(e){} } else { alert(url); } }
 function switchTab(tab){ document.getElementById("tab-posts").classList.remove("active"); document.getElementById("tab-reels").classList.remove("active"); document.getElementById("tab-saved").classList.remove("active"); document.getElementById("section-posts").style.display="none"; document.getElementById("section-reels").style.display="none"; document.getElementById("section-saved").style.display="none"; document.getElementById("tab-"+tab).classList.add("active"); document.getElementById("section-"+tab).style.display="block"; }
 function openMenu(){ document.getElementById("sideMenu").style.right="0"; document.getElementById("menuOverlay").style.display="block"; }
 function closeMenu(){ document.getElementById("sideMenu").style.right="-75%"; document.getElementById("menuOverlay").style.display="none"; }
-function showToast(msg){ alert(msg); }
 async function doLogout(){ if(!confirm("Do You want to logout?")) return; try{ await auth.signOut(); }catch(e){} localStorage.removeItem('mulberry_username'); localStorage.removeItem('mulberry_bio'); localStorage.removeItem('mulberry_photo'); window.location.href="login.html"; }
 function shareProfile(){ if(!myUid) return; var link=location.origin+location.pathname.replace("profile.html","")+"user-profile.html?id="+myUid; if(navigator.share){ navigator.share({title:"My Mulberry Profile",text:"Check My Profile",url:link}); } else { navigator.clipboard.writeText(link); showToast("Profile Link Copied!"); } closeMenu(); }
 function openEditProfile(){ closeMenu(); alert("Edit Profile - Use Settings Page"); }
 </script>
+<script src="notify.js"></script>
+<script src="comment.js"></script>
 </body>
 </html>
