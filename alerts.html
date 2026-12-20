@@ -30,6 +30,7 @@ a{text-decoration:none;color:inherit}
 .bottom-nav a.active{color:#6a0dad}
 .bottom-nav svg{width:24px;height:24px;fill:currentColor}
 .alerts-badge{display:none;position:absolute;top:-4px;right:calc(50% - 22px);background:#e41e3f;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;align-items:center;justify-content:center;padding:0 4px;z-index:2}
+.msg-badge{background:#6a0dad;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0;align-self:center}
 </style>
 </head>
 <body>
@@ -144,13 +145,15 @@ auth.onAuthStateChanged(function(user){
       var el = document.createElement("div");
       el.className = "item" + (n.isRead ? "" : " unread");
       var ava = n.fromPhoto ? '<img src="'+n.fromPhoto+'">' : escapeHtml((n.fromName||"U").charAt(0).toUpperCase());
+      var badge = (n.type === "message" && !n.isRead && n.count)
+        ? '<span class="msg-badge">' + (n.count > 99 ? "99+" : n.count) + '</span>' : "";
       el.innerHTML =
         '<div class="ava" data-action="profile" data-uid="'+n.fromUid+'">'+ava+'</div>' +
         '<div class="body"><b data-action="profile" data-uid="'+n.fromUid+'">'+escapeHtml(n.fromName)+'</b>' + (n.text && n.text.charAt(0) === "'" ? "" : " ") + escapeHtml(n.text) +
-        '<div class="time">'+timeAgo(n.createdAt)+'</div></div>';
+        '<div class="time">'+timeAgo(n.createdAt)+'</div></div>' + badge;
       list.appendChild(el);
 
-      if(!n.isRead && n.type !== "comment"){
+      if(!n.isRead && n.type !== "comment" && n.type !== "message"){
         db.collection("notifications").doc(doc.id).update({ isRead:true });
       }
       if(n.type === "comment"){
@@ -160,6 +163,13 @@ auth.onAuthStateChanged(function(user){
           el.classList.remove("unread");
           try{ await db.collection("notifications").doc(doc.id).update({ isRead:true }); }catch(err){}
           location.href = "profile.html?openPost=" + (n.postId || "") + "&openComment=" + (n.commentId || "");
+        };
+      }
+      if(n.type === "message"){
+        el.style.cursor = "pointer";
+        el.onclick = function(e){
+          if(e.target.closest('[data-action="profile"]')) return;
+          location.href = "chat.html?uid=" + n.fromUid;
         };
       }
     });
