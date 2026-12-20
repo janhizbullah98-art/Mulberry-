@@ -43,13 +43,13 @@ body{background:#fff}
     <button class="back" onclick="history.back()">←</button>
     <div class="searchbar">
       <span>🔍</span>
-      <input id="q" placeholder="Mulberry pe search karo" autocomplete="off">
+      <input id="q" placeholder="Search Mulberry" autocomplete="off">
       <button class="clear" id="clearBtn">✕</button>
     </div>
   </div>
   <div class="tabs" id="tabs">
-    <button class="tab on" data-t="all">Sab</button>
-    <button class="tab" data-t="people">Bande</button>
+    <button class="tab on" data-t="all">All</button>
+    <button class="tab" data-t="people">People</button>
     <button class="tab" data-t="posts">Posts</button>
   </div>
   <div id="results"></div>
@@ -64,7 +64,7 @@ const db = firebase.firestore();
 let myUid = "", myFollowing = new Set(), mySaved = new Set();
 let allUsers = [], allPosts = [], loaded = false;
 let tab = "all", timer = null;
-let meriPasand = {};
+let myInterests = {};
 
 const input = document.getElementById("q");
 const box = document.getElementById("results");
@@ -76,7 +76,7 @@ function userName(u){ return u.username || u.userName || u.name || "User"; }
 function userPhoto(u){ return u.photoURL || u.profilePic || u.photo || u.avatar || u.profilePhoto || ""; }
 function postText(p){ return p.text || p.caption || p.content || p.description || ""; }
 function postOwner(p){ return p.uid || p.userId || p.authorId || ""; }
-function alfaaz(t){ return String(t||"").toLowerCase().match(/[a-z]{3,}/g) || []; }
+function words(t){ return String(t||"").toLowerCase().match(/[a-z]{3,}/g) || []; }
 
 function highlight(name, q){
   const i = name.toLowerCase().indexOf(q.toLowerCase());
@@ -84,8 +84,8 @@ function highlight(name, q){
   return esc(name.slice(0,i)) + "<b>" + esc(name.slice(i, i+q.length)) + "</b>" + esc(name.slice(i+q.length));
 }
 
-// ---------- Naam saaf karna: aHmed, AHMEd, Ahmmmad, Ahmad123 sab aik ----------
-function saafNaam(s){
+// Clean name: aHmed, AHMEd, Ahmmmad, Ahmad123 all become the same
+function cleanName(s){
   return String(s||"").toLowerCase()
     .replace(/[0-9]/g,"")
     .replace(/[^a-z ]/g,"")
@@ -96,7 +96,7 @@ function saafNaam(s){
     .replace(/\s+/g," ")
     .trim();
 }
-function farq(a,b){
+function distance(a,b){
   const m = [];
   for(let i=0;i<=b.length;i++) m[i]=[i];
   for(let j=0;j<=a.length;j++) m[0][j]=j;
@@ -106,57 +106,57 @@ function farq(a,b){
         : Math.min(m[i-1][j-1]+1, m[i][j-1]+1, m[i-1][j]+1);
   return m[b.length][a.length];
 }
-function score(name, q){
-  const n = saafNaam(name), s = saafNaam(q);
+function nameScore(name, q){
+  const n = cleanName(name), s = cleanName(q);
   if(!n || !s) return 99;
   if(n === s) return 0;
   if(n.startsWith(s)) return 1;
   if(n.split(" ").some(w => w.startsWith(s))) return 2;
   if(n.includes(s)) return 3;
-  const pehla = n.split(" ")[0];
-  const d = farq(pehla, s);
+  const first = n.split(" ")[0];
+  const d = distance(first, s);
   if(d === 1) return 4;
   if(d === 2 && s.length >= 5) return 5;
-  if(pehla.length > s.length && farq(pehla.slice(0, s.length), s) === 1) return 6;
+  if(first.length > s.length && distance(first.slice(0, s.length), s) === 1) return 6;
   return 99;
 }
 
-// ---------- Meri pasand: jo like / save / khud post kiya ----------
-function pasandBanao(){
-  meriPasand = {};
+// My interests: posts I liked, saved, or posted myself
+function buildInterests(){
+  myInterests = {};
   allPosts.forEach(p => {
     const liked = (p.likedBy||[]).includes(myUid);
     const saved = mySaved.has(p.id);
     const mine  = postOwner(p) === myUid;
     if(!liked && !saved && !mine) return;
-    const wazan = liked ? 3 : (saved ? 2 : 1);
-    alfaaz(postText(p)).forEach(w => meriPasand[w] = (meriPasand[w]||0) + wazan);
+    const weight = liked ? 3 : (saved ? 2 : 1);
+    words(postText(p)).forEach(w => myInterests[w] = (myInterests[w]||0) + weight);
   });
 }
 
-// ---------- Bande ka score: pasand + viral + followers ----------
-function bandeKaScore(u){
+// Person score: my interests + viral + followers
+function personScore(u){
   let s = 0;
   allPosts.filter(p => postOwner(p) === u.id).forEach(p => {
-    alfaaz(postText(p)).forEach(w => { if(meriPasand[w]) s += meriPasand[w]; });
+    words(postText(p)).forEach(w => { if(myInterests[w]) s += myInterests[w]; });
     const likes = (p.likedBy||[]).length;
     const comments = p.commentsCount || 0;
-    const umar = (p.createdAt && p.createdAt.toDate)
+    const ageDays = (p.createdAt && p.createdAt.toDate)
       ? (Date.now() - p.createdAt.toDate().getTime()) / 86400000 : 30;
-    s += (likes + comments * 2) / (umar + 1);
+    s += (likes + comments * 2) / (ageDays + 1);
   });
   s += ((u.followers && u.followers.length) || u.followersCount || 0) * 0.5;
   if(myFollowing.has(u.id)) s += 100;
   if(u.id === myUid) s += 50;
   return s;
 }
-function postKaScore(p){
+function postScore(p){
   let s = 0;
-  alfaaz(postText(p)).forEach(w => { if(meriPasand[w]) s += meriPasand[w]; });
+  words(postText(p)).forEach(w => { if(myInterests[w]) s += myInterests[w]; });
   const likes = (p.likedBy||[]).length;
-  const umar = (p.createdAt && p.createdAt.toDate)
+  const ageDays = (p.createdAt && p.createdAt.toDate)
     ? (Date.now() - p.createdAt.toDate().getTime()) / 86400000 : 30;
-  s += (likes + (p.commentsCount||0) * 2) / (umar + 1);
+  s += (likes + (p.commentsCount||0) * 2) / (ageDays + 1);
   if(myFollowing.has(postOwner(p))) s += 20;
   return s;
 }
@@ -183,10 +183,10 @@ auth.onAuthStateChanged(async user => {
       }
     }catch(e){}
   }
-  loadData().then(() => { pasandBanao(); if(!input.value.trim()) showHome(); });
+  loadData().then(() => { buildInterests(); if(!input.value.trim()) showHome(); });
 });
 
-// ---------- Purani searches ----------
+// Recent searches
 function getRecent(){ return JSON.parse(localStorage.getItem("mulberry_recent") || "[]"); }
 function saveRecent(text){
   if(!text) return;
@@ -206,7 +206,7 @@ function showHome(){
   const recent = getRecent();
   let html = "";
   if(recent.length){
-    html += '<div class="head">Purani searches <span onclick="clearRecent()">Saaf karo</span></div>';
+    html += '<div class="head">Recent searches <span onclick="clearRecent()">Clear all</span></div>';
     html += recent.map((r,i) =>
       '<div class="row" onclick="pick(\'' + esc(r.text).replace(/'/g,"\\'") + '\')">' +
       '<div class="icon">🕐</div><div class="info"><div class="name">' + esc(r.text) + '</div></div>' +
@@ -226,20 +226,19 @@ function showHome(){
       '<div class="sub">' + pair[1] + ' posts</div></div></div>';
     }).join("");
   }
-  // Tumhari pasand ke bande
-  if(loaded && Object.keys(meriPasand).length){
-    const pasandeeda = allUsers
+  if(loaded && Object.keys(myInterests).length){
+    const suggested = allUsers
       .filter(u => u.id !== myUid && !myFollowing.has(u.id))
-      .map(u => ({ u:u, s:bandeKaScore(u) }))
+      .map(u => ({ u:u, s:personScore(u) }))
       .filter(x => x.s > 0)
       .sort((a,b) => b.s - a.s)
       .slice(0,5);
-    if(pasandeeda.length){
-      html += '<div class="head">Tumhare liye</div>';
-      html += pasandeeda.map(x => personRow(x.u, "")).join("");
+    if(suggested.length){
+      html += '<div class="head">Suggested for you</div>';
+      html += suggested.map(x => personRow(x.u, "")).join("");
     }
   }
-  if(!html) html = '<div class="empty">Kisi bande ya post ka naam likho</div>';
+  if(!html) html = '<div class="empty">Search for people and posts</div>';
   box.innerHTML = html;
 }
 
@@ -252,11 +251,11 @@ function personRow(u, q){
     const ing = myFollowing.has(u.id);
     btn = '<button class="follow' + (ing ? " ing" : "") + '" onclick="event.stopPropagation();toggleFollow(this,\'' + u.id + '\')">' + (ing ? "Following" : "Follow") + '</button>';
   }
-  const wajah = myFollowing.has(u.id) ? "Tum follow karte ho"
-              : (u.id === myUid ? "Ye tum ho" : "@" + (u.username || name));
+  const reason = myFollowing.has(u.id) ? "Following"
+              : (u.id === myUid ? "You" : "@" + (u.username || name));
   return '<div class="row" onclick="openProfile(\'' + u.id + '\',\'' + esc(name).replace(/'/g,"\\'") + '\')">' + ava +
     '<div class="info"><div class="name">' + (q ? highlight(name, q) : esc(name)) + '</div>' +
-    '<div class="sub">' + esc(wajah) + '</div></div>' + btn + '</div>';
+    '<div class="sub">' + esc(reason) + '</div></div>' + btn + '</div>';
 }
 
 input.addEventListener("input", () => {
@@ -279,22 +278,22 @@ document.querySelectorAll(".tab").forEach(b => {
 async function runSearch(q){
   if(!q){ showHome(); return; }
   tabs.style.display = "flex";
-  if(!loaded) box.innerHTML = '<div class="empty">Dhoond raha hun...</div>';
+  if(!loaded) box.innerHTML = '<div class="empty">Searching...</div>';
   await loadData();
-  pasandBanao();
+  buildInterests();
   const low = q.toLowerCase().replace(/^#/,"");
-  const saafQ = saafNaam(q);
+  const cleanQ = cleanName(q);
   let html = "";
 
   if(tab !== "posts"){
     const people = allUsers
-      .map(u => ({ u:u, s:Math.min(score(userName(u), q), score(u.username||"", q)) }))
+      .map(u => ({ u:u, s:Math.min(nameScore(userName(u), q), nameScore(u.username||"", q)) }))
       .filter(x => x.s < 99)
-      .sort((a,b) => (a.s - b.s) || (bandeKaScore(b.u) - bandeKaScore(a.u)))
+      .sort((a,b) => (a.s - b.s) || (personScore(b.u) - personScore(a.u)))
       .slice(0, tab === "people" ? 30 : 6);
 
     if(people.length){
-      html += '<div class="head">Bande</div>';
+      html += '<div class="head">People</div>';
       html += people.map(x => personRow(x.u, q)).join("");
     }
   }
@@ -303,9 +302,9 @@ async function runSearch(q){
     const posts = allPosts
       .filter(p => {
         const t = postText(p).toLowerCase();
-        return t.includes(low) || alfaaz(t).some(w => saafNaam(w) === saafQ);
+        return t.includes(low) || words(t).some(w => cleanName(w) === cleanQ);
       })
-      .sort((a,b) => postKaScore(b) - postKaScore(a))
+      .sort((a,b) => postScore(b) - postScore(a))
       .slice(0, tab === "posts" ? 30 : 6);
 
     if(posts.length){
@@ -320,7 +319,7 @@ async function runSearch(q){
     }
   }
 
-  box.innerHTML = html || '<div class="empty">"' + esc(q) + '" ke liye kuch nahi mila</div>';
+  box.innerHTML = html || '<div class="empty">No results for "' + esc(q) + '"</div>';
 }
 
 function openProfile(uid, name){
