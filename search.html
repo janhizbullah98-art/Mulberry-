@@ -84,7 +84,6 @@ function highlight(name, q){
   return esc(name.slice(0,i)) + "<b>" + esc(name.slice(i, i+q.length)) + "</b>" + esc(name.slice(i+q.length));
 }
 
-// Clean name: aHmed, AHMEd, Ahmmmad, Ahmad123 all become the same
 function cleanName(s){
   return String(s||"").toLowerCase()
     .replace(/[0-9]/g,"")
@@ -121,7 +120,6 @@ function nameScore(name, q){
   return 99;
 }
 
-// My interests: posts I liked, saved, or posted myself
 function buildInterests(){
   myInterests = {};
   allPosts.forEach(p => {
@@ -134,7 +132,6 @@ function buildInterests(){
   });
 }
 
-// Person score: my interests + viral + followers
 function personScore(u){
   let s = 0;
   allPosts.filter(p => postOwner(p) === u.id).forEach(p => {
@@ -186,7 +183,6 @@ auth.onAuthStateChanged(async user => {
   loadData().then(() => { buildInterests(); if(!input.value.trim()) showHome(); });
 });
 
-// Recent searches
 function getRecent(){ return JSON.parse(localStorage.getItem("mulberry_recent") || "[]"); }
 function saveRecent(text){
   if(!text) return;
@@ -324,7 +320,11 @@ async function runSearch(q){
 
 function openProfile(uid, name){
   saveRecent(name);
-  window.location.href = "profile.html?uid=" + uid;
+  if(uid === myUid){
+    window.location.href = "profile.html";
+  } else {
+    window.location.href = "user-profile.html?uid=" + uid;
+  }
 }
 function openPost(id){
   saveRecent(input.value.trim());
