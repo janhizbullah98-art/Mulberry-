@@ -183,11 +183,14 @@ auth.onAuthStateChanged(async user => {
   loadData().then(() => { buildInterests(); if(!input.value.trim()) showHome(); });
 });
 
+// Recent: profile khola tha to DP ke sath, sirf search kiya tha to sirf naam
 function getRecent(){ return JSON.parse(localStorage.getItem("mulberry_recent") || "[]"); }
-function saveRecent(text){
-  if(!text) return;
-  let r = getRecent().filter(x => x.text.toLowerCase() !== text.toLowerCase());
-  r.unshift({ text:text });
+function saveRecent(item){
+  if(!item || !item.text) return;
+  let r = getRecent().filter(x =>
+    item.uid ? x.uid !== item.uid
+             : x.text.toLowerCase() !== item.text.toLowerCase());
+  r.unshift(item);
   localStorage.setItem("mulberry_recent", JSON.stringify(r.slice(0,8)));
 }
 function clearRecent(){ localStorage.removeItem("mulberry_recent"); showHome(); }
@@ -195,7 +198,10 @@ function removeRecent(i){
   const r = getRecent(); r.splice(i,1);
   localStorage.setItem("mulberry_recent", JSON.stringify(r)); showHome();
 }
-function pick(text){ input.value = text; clearBtn.style.display = "block"; runSearch(text); }
+function pick(text){
+  saveRecent({ text:text });
+  input.value = text; clearBtn.style.display = "block"; runSearch(text);
+}
 
 function showHome(){
   tabs.style.display = "none";
@@ -203,11 +209,20 @@ function showHome(){
   let html = "";
   if(recent.length){
     html += '<div class="head">Recent searches <span onclick="clearRecent()">Clear all</span></div>';
-    html += recent.map((r,i) =>
-      '<div class="row" onclick="pick(\'' + esc(r.text).replace(/'/g,"\\'") + '\')">' +
-      '<div class="icon">🕐</div><div class="info"><div class="name">' + esc(r.text) + '</div></div>' +
-      '<button class="x" onclick="event.stopPropagation();removeRecent(' + i + ')">✕</button></div>'
-    ).join("");
+    html += recent.map((r,i) => {
+      const x = '<button class="x" onclick="event.stopPropagation();removeRecent(' + i + ')">✕</button>';
+      if(r.uid){
+        const u = allUsers.find(a => a.id === r.uid);
+        const photo = u ? userPhoto(u) : (r.photo || "");
+        const name = u ? userName(u) : r.text;
+        const ava = photo ? '<div class="ava"><img src="' + photo + '"></div>'
+                          : '<div class="ava">' + esc(name.charAt(0).toUpperCase()) + '</div>';
+        return '<div class="row" onclick="openProfile(\'' + r.uid + '\',\'' + esc(name).replace(/'/g,"\\'") + '\')">' +
+          ava + '<div class="info"><div class="name">' + esc(name) + '</div></div>' + x + '</div>';
+      }
+      return '<div class="row" onclick="pick(\'' + esc(r.text).replace(/'/g,"\\'") + '\')">' +
+        '<div class="info"><div class="name" style="font-weight:500">' + esc(r.text) + '</div></div>' + x + '</div>';
+    }).join("");
   }
   const tags = {};
   allPosts.forEach(p => {
@@ -260,6 +275,9 @@ input.addEventListener("input", () => {
   clearBtn.style.display = q ? "block" : "none";
   if(!q){ showHome(); return; }
   timer = setTimeout(() => runSearch(q), 200);
+});
+input.addEventListener("keydown", e => {
+  if(e.key === "Enter" && input.value.trim()) pick(input.value.trim());
 });
 clearBtn.onclick = () => { input.value = ""; clearBtn.style.display = "none"; showHome(); input.focus(); };
 
@@ -319,7 +337,8 @@ async function runSearch(q){
 }
 
 function openProfile(uid, name){
-  saveRecent(name);
+  const u = allUsers.find(a => a.id === uid);
+  saveRecent({ text:name, uid:uid, photo:u ? userPhoto(u) : "" });
   if(uid === myUid){
     window.location.href = "profile.html";
   } else {
@@ -327,18 +346,24 @@ function openProfile(uid, name){
   }
 }
 function openPost(id){
-  saveRecent(input.value.trim());
+  saveRecent({ text:input.value.trim() });
   window.location.href = "index.html?openPost=" + id;
 }
+
+// Follow dono jagah likho: meri following, us ki followers
 async function toggleFollow(btn, uid){
   if(!myUid) return;
   const ing = myFollowing.has(uid);
   if(ing){ myFollowing.delete(uid); btn.innerText = "Follow"; btn.classList.remove("ing"); }
   else{ myFollowing.add(uid); btn.innerText = "Following"; btn.classList.add("ing"); }
+  const FV = firebase.firestore.FieldValue;
   try{
-    await db.collection("users").doc(myUid).update({ following: ing
-      ? firebase.firestore.FieldValue.arrayRemove(uid)
-      : firebase.firestore.FieldValue.arrayUnion(uid) });
+    await Promise.all([
+      db.collection("users").doc(myUid).set(
+        { following: ing ? FV.arrayRemove(uid) : FV.arrayUnion(uid) }, { merge:true }),
+      db.collection("users").doc(uid).set(
+        { followers: ing ? FV.arrayRemove(myUid) : FV.arrayUnion(myUid) }, { merge:true })
+    ]);
   }catch(e){}
 }
 
