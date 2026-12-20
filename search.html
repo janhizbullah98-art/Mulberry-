@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search - Mulberry</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="theme.js?v=4"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:#fff}
+.wrap{max-width:420px;margin:0 auto;min-height:100vh}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;background:#fff;z-index:10}
+.back{background:none;border:none;font-size:24px;cursor:pointer;padding:0 4px}
+.searchbar{flex:1;display:flex;align-items:center;background:#f0f2f5;border-radius:22px;padding:0 14px;gap:8px}
+.searchbar input{flex:1;background:none;border:none;outline:none;padding:11px 0;font-size:16px}
+.clear{background:#ccd0d5;border:none;width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;display:none}
+.tabs{display:none;gap:8px;padding:4px 12px 10px;border-bottom:1px solid #e4e6eb}
+.tab{border:none;background:#f0f2f5;padding:7px 18px;border-radius:18px;font-weight:600;font-size:14px;cursor:pointer}
+.tab.on{background:#f3e8fd;color:#6a0dad}
+.head{padding:16px 14px 6px;font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.head span{color:#6a0dad;font-size:14px;font-weight:500;cursor:pointer}
+.row{display:flex;align-items:center;gap:12px;padding:9px 14px;cursor:pointer}
+.row:active{background:#f0f2f5}
+.ava{width:46px;height:46px;border-radius:50%;background:#6a0dad;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.icon{width:46px;height:46px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:#65676b;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info{flex:1;min-width:0}
+.x{background:none;border:none;color:#65676b;font-size:16px;cursor:pointer;padding:6px}
+.follow{border:none;background:#6a0dad;color:#fff;padding:7px 16px;border-radius:18px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+.follow.ing{background:#e4e6eb;color:#050505}
+.empty{padding:40px 20px;text-align:center;color:#65676b}
+.thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" onclick="history.back()">←</button>
+    <div class="searchbar">
+      <span>🔍</span>
+      <input id="q" placeholder="Mulberry pe search karo" autocomplete="off">
+      <button class="clear" id="clearBtn">✕</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="all">Sab</button>
+    <button class="tab" data-t="people">Bande</button>
+    <button class="tab" data-t="posts">Posts</button>
+  </div>
+  <div id="results"></div>
+</div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", authDomain: "mulberry-a0bfd.firebaseapp.com", projectId: "mulberry-a0bfd", storageBucket: "mulberry-a0bfd.firebasestorage.app", messagingSenderId: "712690886357", appId: "1:712690886357:web:4d470a58e8ef7393d1a45c", measurementId: "G-YX0M0590KV" };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let myUid = "", myFollowing = new Set(), mySaved = new Set();
+let allUsers = [], allPosts = [], loaded = false;
+let tab = "all", timer = null;
+let meriPasand = {};
+
+const input = document.getElementById("q");
+const box = document.getElementById("results");
+const tabs = document.getElementById("tabs");
+const clearBtn = document.getElementById("clearBtn");
+
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function userName(u){ return u.username || u.userName || u.name || "User"; }
+function userPhoto(u){ return u.photoURL || u.profilePic || u.photo || u.avatar || u.profilePhoto || ""; }
+function postText(p){ return p.text || p.caption || p.content || p.description || ""; }
+function postOwner(p){ return p.uid || p.userId || p.authorId || ""; }
+function alfaaz(t){ return String(t||"").toLowerCase().match(/[a-z]{3,}/g) || []; }
+
+function highlight(name, q){
+  const i = name.toLowerCase().indexOf(q.toLowerCase());
+  if(i < 0) return esc(name);
+  return esc(name.slice(0,i)) + "<b>" + esc(name.slice(i, i+q.length)) + "</b>" + esc(name.slice(i+q.length));
+}
+
+// ---------- Naam saaf karna: aHmed, AHMEd, Ahmmmad, Ahmad123 sab aik ----------
+function saafNaam(s){
+  return String(s||"").toLowerCase()
+    .replace(/[0-9]/g,"")
+    .replace(/[^a-z ]/g,"")
+    .replace(/(.)\1+/g,"$1")
+    .replace(/e/g,"a")
+    .replace(/ph/g,"f")
+    .replace(/z/g,"j")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function farq(a,b){
+  const m = [];
+  for(let i=0;i<=b.length;i++) m[i]=[i];
+  for(let j=0;j<=a.length;j++) m[0][j]=j;
+  for(let i=1;i<=b.length;i++)
+    for(let j=1;j<=a.length;j++)
+      m[i][j] = b[i-1]===a[j-1] ? m[i-1][j-1]
+        : Math.min(m[i-1][j-1]+1, m[i][j-1]+1, m[i-1][j]+1);
+  return m[b.length][a.length];
+}
+function score(name, q){
+  const n = saafNaam(name), s = saafNaam(q);
+  if(!n || !s) return 99;
+  if(n === s) return 0;
+  if(n.startsWith(s)) return 1;
+  if(n.split(" ").some(w => w.startsWith(s))) return 2;
+  if(n.includes(s)) return 3;
+  const pehla = n.split(" ")[0];
+  const d = farq(pehla, s);
+  if(d === 1) return 4;
+  if(d === 2 && s.length >= 5) return 5;
+  if(pehla.length > s.length && farq(pehla.slice(0, s.length), s) === 1) return 6;
+  return 99;
+}
+
+// ---------- Meri pasand: jo like / save / khud post kiya ----------
+function pasandBanao(){
+  meriPasand = {};
+  allPosts.forEach(p => {
+    const liked = (p.likedBy||[]).includes(myUid);
+    const saved = mySaved.has(p.id);
+    const mine  = postOwner(p) === myUid;
+    if(!liked && !saved && !mine) return;
+    const wazan = liked ? 3 : (saved ? 2 : 1);
+    alfaaz(postText(p)).forEach(w => meriPasand[w] = (meriPasand[w]||0) + wazan);
+  });
+}
+
+// ---------- Bande ka score: pasand + viral + followers ----------
+function bandeKaScore(u){
+  let s = 0;
+  allPosts.filter(p => postOwner(p) === u.id).forEach(p => {
+    alfaaz(postText(p)).forEach(w => { if(meriPasand[w]) s += meriPasand[w]; });
+    const likes = (p.likedBy||[]).length;
+    const comments = p.commentsCount || 0;
+    const umar = (p.createdAt && p.createdAt.toDate)
+      ? (Date.now() - p.createdAt.toDate().getTime()) / 86400000 : 30;
+    s += (likes + comments * 2) / (umar + 1);
+  });
+  s += ((u.followers && u.followers.length) || u.followersCount || 0) * 0.5;
+  if(myFollowing.has(u.id)) s += 100;
+  if(u.id === myUid) s += 50;
+  return s;
+}
+function postKaScore(p){
+  let s = 0;
+  alfaaz(postText(p)).forEach(w => { if(meriPasand[w]) s += meriPasand[w]; });
+  const likes = (p.likedBy||[]).length;
+  const umar = (p.createdAt && p.createdAt.toDate)
+    ? (Date.now() - p.createdAt.toDate().getTime()) / 86400000 : 30;
+  s += (likes + (p.commentsCount||0) * 2) / (umar + 1);
+  if(myFollowing.has(postOwner(p))) s += 20;
+  return s;
+}
+
+async function loadData(){
+  if(loaded) return;
+  const [us, ps] = await Promise.all([
+    db.collection("users").limit(300).get(),
+    db.collection("posts").orderBy("createdAt","desc").limit(150).get()
+  ]);
+  allUsers = us.docs.map(d => Object.assign({ id:d.id }, d.data()));
+  allPosts = ps.docs.map(d => Object.assign({ id:d.id }, d.data()));
+  loaded = true;
+}
+
+auth.onAuthStateChanged(async user => {
+  if(user){
+    myUid = user.uid;
+    try{
+      const doc = await db.collection("users").doc(user.uid).get();
+      if(doc.exists){
+        (doc.data().following || []).forEach(f => myFollowing.add(f));
+        (doc.data().savedPosts || []).forEach(f => mySaved.add(f));
+      }
+    }catch(e){}
+  }
+  loadData().then(() => { pasandBanao(); if(!input.value.trim()) showHome(); });
+});
+
+// ---------- Purani searches ----------
+function getRecent(){ return JSON.parse(localStorage.getItem("mulberry_recent") || "[]"); }
+function saveRecent(text){
+  if(!text) return;
+  let r = getRecent().filter(x => x.text.toLowerCase() !== text.toLowerCase());
+  r.unshift({ text:text });
+  localStorage.setItem("mulberry_recent", JSON.stringify(r.slice(0,8)));
+}
+function clearRecent(){ localStorage.removeItem("mulberry_recent"); showHome(); }
+function removeRecent(i){
+  const r = getRecent(); r.splice(i,1);
+  localStorage.setItem("mulberry_recent", JSON.stringify(r)); showHome();
+}
+function pick(text){ input.value = text; clearBtn.style.display = "block"; runSearch(text); }
+
+function showHome(){
+  tabs.style.display = "none";
+  const recent = getRecent();
+  let html = "";
+  if(recent.length){
+    html += '<div class="head">Purani searches <span onclick="clearRecent()">Saaf karo</span></div>';
+    html += recent.map((r,i) =>
+      '<div class="row" onclick="pick(\'' + esc(r.text).replace(/'/g,"\\'") + '\')">' +
+      '<div class="icon">🕐</div><div class="info"><div class="name">' + esc(r.text) + '</div></div>' +
+      '<button class="x" onclick="event.stopPropagation();removeRecent(' + i + ')">✕</button></div>'
+    ).join("");
+  }
+  const tags = {};
+  allPosts.forEach(p => {
+    (postText(p).match(/#\w+/g) || []).forEach(t => tags[t] = (tags[t]||0) + 1);
+  });
+  const top = Object.entries(tags).sort((a,b) => b[1]-a[1]).slice(0,5);
+  if(top.length){
+    html += '<div class="head">Trending</div>';
+    html += top.map(function(pair){
+      return '<div class="row" onclick="pick(\'' + pair[0] + '\')"><div class="icon">📈</div>' +
+      '<div class="info"><div class="name">' + esc(pair[0]) + '</div>' +
+      '<div class="sub">' + pair[1] + ' posts</div></div></div>';
+    }).join("");
+  }
+  // Tumhari pasand ke bande
+  if(loaded && Object.keys(meriPasand).length){
+    const pasandeeda = allUsers
+      .filter(u => u.id !== myUid && !myFollowing.has(u.id))
+      .map(u => ({ u:u, s:bandeKaScore(u) }))
+      .filter(x => x.s > 0)
+      .sort((a,b) => b.s - a.s)
+      .slice(0,5);
+    if(pasandeeda.length){
+      html += '<div class="head">Tumhare liye</div>';
+      html += pasandeeda.map(x => personRow(x.u, "")).join("");
+    }
+  }
+  if(!html) html = '<div class="empty">Kisi bande ya post ka naam likho</div>';
+  box.innerHTML = html;
+}
+
+function personRow(u, q){
+  const name = userName(u), photo = userPhoto(u);
+  const ava = photo ? '<div class="ava"><img src="' + photo + '"></div>'
+                    : '<div class="ava">' + esc(name.charAt(0).toUpperCase()) + '</div>';
+  let btn = "";
+  if(myUid && u.id !== myUid){
+    const ing = myFollowing.has(u.id);
+    btn = '<button class="follow' + (ing ? " ing" : "") + '" onclick="event.stopPropagation();toggleFollow(this,\'' + u.id + '\')">' + (ing ? "Following" : "Follow") + '</button>';
+  }
+  const wajah = myFollowing.has(u.id) ? "Tum follow karte ho"
+              : (u.id === myUid ? "Ye tum ho" : "@" + (u.username || name));
+  return '<div class="row" onclick="openProfile(\'' + u.id + '\',\'' + esc(name).replace(/'/g,"\\'") + '\')">' + ava +
+    '<div class="info"><div class="name">' + (q ? highlight(name, q) : esc(name)) + '</div>' +
+    '<div class="sub">' + esc(wajah) + '</div></div>' + btn + '</div>';
+}
+
+input.addEventListener("input", () => {
+  clearTimeout(timer);
+  const q = input.value.trim();
+  clearBtn.style.display = q ? "block" : "none";
+  if(!q){ showHome(); return; }
+  timer = setTimeout(() => runSearch(q), 200);
+});
+clearBtn.onclick = () => { input.value = ""; clearBtn.style.display = "none"; showHome(); input.focus(); };
+
+document.querySelectorAll(".tab").forEach(b => {
+  b.onclick = () => {
+    tab = b.dataset.t;
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+    runSearch(input.value.trim());
+  };
+});
+
+async function runSearch(q){
+  if(!q){ showHome(); return; }
+  tabs.style.display = "flex";
+  if(!loaded) box.innerHTML = '<div class="empty">Dhoond raha hun...</div>';
+  await loadData();
+  pasandBanao();
+  const low = q.toLowerCase().replace(/^#/,"");
+  const saafQ = saafNaam(q);
+  let html = "";
+
+  if(tab !== "posts"){
+    const people = allUsers
+      .map(u => ({ u:u, s:Math.min(score(userName(u), q), score(u.username||"", q)) }))
+      .filter(x => x.s < 99)
+      .sort((a,b) => (a.s - b.s) || (bandeKaScore(b.u) - bandeKaScore(a.u)))
+      .slice(0, tab === "people" ? 30 : 6);
+
+    if(people.length){
+      html += '<div class="head">Bande</div>';
+      html += people.map(x => personRow(x.u, q)).join("");
+    }
+  }
+
+  if(tab !== "people"){
+    const posts = allPosts
+      .filter(p => {
+        const t = postText(p).toLowerCase();
+        return t.includes(low) || alfaaz(t).some(w => saafNaam(w) === saafQ);
+      })
+      .sort((a,b) => postKaScore(b) - postKaScore(a))
+      .slice(0, tab === "posts" ? 30 : 6);
+
+    if(posts.length){
+      html += '<div class="head">Posts</div>';
+      html += posts.map(p => {
+        const img = p.imageUrl || p.image || p.mediaUrl || "";
+        const left = img ? '<img class="thumb" src="' + img + '">' : '<div class="icon">📝</div>';
+        return '<div class="row" onclick="openPost(\'' + p.id + '\')">' + left +
+          '<div class="info"><div class="name" style="font-weight:500">' + highlight(postText(p).slice(0,70), low) + '</div>' +
+          '<div class="sub">' + esc(p.username || p.userName || p.name || "") + '</div></div></div>';
+      }).join("");
+    }
+  }
+
+  box.innerHTML = html || '<div class="empty">"' + esc(q) + '" ke liye kuch nahi mila</div>';
+}
+
+function openProfile(uid, name){
+  saveRecent(name);
+  window.location.href = "profile.html?uid=" + uid;
+}
+function openPost(id){
+  saveRecent(input.value.trim());
+  window.location.href = "index.html?openPost=" + id;
+}
+async function toggleFollow(btn, uid){
+  if(!myUid) return;
+  const ing = myFollowing.has(uid);
+  if(ing){ myFollowing.delete(uid); btn.innerText = "Follow"; btn.classList.remove("ing"); }
+  else{ myFollowing.add(uid); btn.innerText = "Following"; btn.classList.add("ing"); }
+  try{
+    await db.collection("users").doc(myUid).update({ following: ing
+      ? firebase.firestore.FieldValue.arrayRemove(uid)
+      : firebase.firestore.FieldValue.arrayUnion(uid) });
+  }catch(e){}
+}
+
+showHome();
+input.focus();
+</script>
+</body>
+</html>
