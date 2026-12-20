@@ -41,6 +41,28 @@ function closeCommentModal(){
   currentPostId = "";
 }
 
+// Comment page khulte hi usi post ke sare purane comment notifications read
+async function markPostCommentsRead(postId){
+  if(!postId || typeof myUid === "undefined" || !myUid) return;
+  try{
+    var snap = await db.collection("notifications")
+      .where("toUid", "==", myUid)
+      .get();
+    var batch = db.batch();
+    var count = 0;
+    snap.forEach(function(doc){
+      var n = doc.data();
+      if(n.type === "comment" && n.postId === postId && !n.isRead){
+        batch.update(doc.ref, { isRead: true });
+        count++;
+      }
+    });
+    if(count > 0) await batch.commit();
+  }catch(err){
+    console.log("READ ERROR", err);
+  }
+}
+
 document.addEventListener("click", async function(e){
   var btn = e.target.closest('[data-action="comment"]');
   if(!btn) return;
@@ -49,6 +71,7 @@ document.addEventListener("click", async function(e){
 
   currentPostId = postId;
   openCommentModal();
+  markPostCommentsRead(postId);
 
   currentPostOwnerUid = "";
   var postEl = document.querySelector('.post[data-post="'+postId+'"]');
