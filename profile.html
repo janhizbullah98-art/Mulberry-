@@ -173,7 +173,7 @@ auth.onAuthStateChanged(async (user)=>{
   var savedPhoto=localStorage.getItem("mulberry_photo"); if(savedPhoto) avatar.innerHTML='<img src="'+savedPhoto+'">';
   var savedBio=localStorage.getItem("mulberry_bio"); if(savedBio) document.getElementById("bio").innerText=savedBio;
   db.collection("users").doc(user.uid).onSnapshot(s=>{ if(!s.exists) return; myData=s.data(); document.getElementById("friendsCount").innerText=(myData.friends||[]).length; document.getElementById("followersCount").innerText=(myData.followers||[]).length; document.getElementById("followingCount").innerText=(myData.following||[]).length; });
-  db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{ allPosts=[]; snap.forEach(doc=>{ let d=doc.data(); d._id=doc.id; allPosts.push(d); }); allPosts.reverse(); renderGrids(); loadSaved(); });
+  db.collection("posts").where("uid","==",user.uid).onSnapshot(snap=>{ allPosts=[]; snap.forEach(doc=>{ let d=doc.data(); d._id=doc.id; allPosts.push(d); }); allPosts.reverse(); renderGrids(); loadSaved(); openPostFromAlerts(); });
 });
   function renderGrids(){
   let photos=allPosts.filter(p=>p.type==="photo"||!p.type); let videos=allPosts.filter(p=>p.type==="video"||p.type==="reel");
@@ -188,6 +188,21 @@ async function loadSaved(){
   if(!myData||!myData.savedPosts||!myData.savedPosts.length){ document.getElementById("grid-saved").innerHTML=""; document.getElementById("empty-saved").style.display="block"; return; }
   let html=""; for(let pid of myData.savedPosts){ try{ let d=await db.collection("posts").doc(pid).get(); if(!d.exists) continue; let p=d.data(); p._id=d.id; let idx=allPosts.length; allPosts.push(p); let media=p.media||p.imageUrl||p.image||p.videoUrl||""; if(media) html+='<div class="grid-item" onclick="openViewer('+idx+')"><img src="'+media+'"></div>'; }catch(e){} }
   document.getElementById("grid-saved").innerHTML=html; document.getElementById("empty-saved").style.display=html?"none":"block";
+}
+let openedFromAlerts = false;
+function openPostFromAlerts(){
+  if(openedFromAlerts) return;
+  var params = new URLSearchParams(location.search);
+  var postId = params.get("openPost");
+  if(!postId) return;
+  var idx = allPosts.findIndex(p => p._id === postId);
+  if(idx === -1) return;
+  openedFromAlerts = true;
+  openViewer(idx);
+  setTimeout(function(){
+    var btn = document.querySelector('[data-action="comment"][data-post="'+postId+'"]');
+    if(btn) btn.click();
+  }, 400);
 }
 function openViewer(idx){
   let p=allPosts[idx]; curViewerIdx=idx; curViewerPost=p; curViewerId=p._id||"";
