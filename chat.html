@@ -7,7 +7,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 <script src="theme.js?v=4"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
@@ -71,7 +70,7 @@ body{background:#fff}
     </div>
     <div id="msgs"></div>
     <div class="inputbar">
-      <div id="recBar">● <span id="recTime">0:00</span> Recording...</div>
+      <div id="recBar">● <span id="recTime">0:00</span> Recording... tap ⏹ to send</div>
       <input id="msgInput" placeholder="Message" autocomplete="off">
       <button class="round" id="micBtn">🎤</button>
       <button class="round" id="sendBtn" style="display:none">➤</button>
@@ -85,13 +84,14 @@ const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", auth
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-const storage = firebase.storage();
 
 let myUid = "", myName = "User", myPhoto = "";
 let friends = [];
 let chats = {};
 let openChatId = "", openFriend = null;
 let unsubMsgs = null, unsubChats = null;
+let voiceData = {};
+let pendingVoices = [];
 
 const listEl = document.getElementById("chatList");
 const qEl = document.getElementById("q");
@@ -110,6 +110,11 @@ function timeText(ts){
 function msgTime(ts){
   if(!ts || !ts.toDate) return "";
   return ts.toDate().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+}
+function barsHtml(){
+  let bars = "";
+  for(let i=0;i<22;i++) bars += '<i style="height:' + (6 + Math.abs(Math.sin(i*1.7))*16) + 'px"></i>';
+  return bars;
 }
 
 auth.onAuthStateChanged(async user => {
@@ -207,7 +212,17 @@ function openChat(uid){
   unsubMsgs = db.collection("chats").doc(openChatId)
     .collection("messages").orderBy("createdAt", "asc").limit(200)
     .onSnapshot(snap => {
-      msgsEl.innerHTML = snap.docs.map(d => renderMsg(d.data())).join("");
+      voiceData = {};
+      let html = snap.docs.map(d => renderMsg(d.id, d.data())).join("");
+      html += pendingVoices
+        .filter(p => p.chatId === openChatId)
+        .map(p =>
+          '<div class="msg me"><div class="voice">' +
+          '<button>▶</button><div class="bars">' + barsHtml() + '</div>' +
+          '<span style="font-size:12px">' + p.duration + '</span></div>' +
+          '<small>🕐</small></div>'
+        ).join("");
+      msgsEl.innerHTML = html;
       msgsEl.scrollTop = msgsEl.scrollHeight;
       markRead(openChatId);
     });
@@ -231,29 +246,44 @@ async function markRead(chatId){
     .delete().catch(()=>{});
 }
 
-function renderMsg(m){
+function renderMsg(id, m){
   const mine = m.senderId === myUid;
   const cls = mine ? "msg me" : "msg them";
   if(m.type === "voice"){
-    let bars = "";
-    for(let i=0;i<22;i++) bars += '<i style="height:' + (6 + Math.abs(Math.sin(i*1.7))*16) + 'px"></i>';
+    voiceData[id] = m;
     return '<div class="' + cls + '"><div class="voice">' +
-      '<button onclick="playVoice(this,\'' + m.audioUrl + '\')">▶</button>' +
-      '<div class="bars">' + bars + '</div>' +
+      '<button onclick="playVoice(this,\'' + id + '\')">▶</button>' +
+      '<div class="bars">' + barsHtml() + '</div>' +
       '<span style="font-size:12px">' + (m.duration || "") + '</span></div>' +
       '<small>' + msgTime(m.createdAt) + '</small></div>';
   }
   return '<div class="' + cls + '">' + esc(m.text) +
     '<small>' + msgTime(m.createdAt) + '</small></div>';
 }
+
 let playing = null, playingBtn = null;
-function playVoice(btn, url){
+async function playVoice(btn, id){
   if(playing){ playing.pause(); playing = null; if(playingBtn) playingBtn.innerText = "▶"; return; }
-  playing = new Audio(url);
-  playingBtn = btn;
-  btn.innerText = "⏸";
-  playing.play().catch(e => { btn.innerText = "▶"; playing = null; });
-  playing.onended = () => { btn.innerText = "▶"; playing = null; };
+  const m = voiceData[id] || {};
+  let url = m.audioUrl || "";
+  try{
+    if(!url && m.chunkCount){
+      btn.innerText = "⏳";
+      const snap = await db.collection("chats").doc(openChatId)
+        .collection("messages").doc(id)
+        .collection("chunks").orderBy("i", "asc").get();
+      url = snap.docs.map(d => d.data().data).join("");
+      m.audioUrl = url;
+    }
+    playing = new Audio(url);
+    playingBtn = btn;
+    btn.innerText = "⏸";
+    await playing.play();
+    playing.onended = () => { btn.innerText = "▶"; playing = null; };
+  }catch(e){
+    btn.innerText = "▶"; playing = null;
+    alert("Cannot play: " + e.message);
+  }
 }
 
 const input = document.getElementById("msgInput");
@@ -273,24 +303,16 @@ async function sendText(){
   if(!text || !openFriend) return;
   input.value = "";
   sendBtn.style.display = "none"; micBtn.style.display = "block";
-  await sendMessage({ type:"text", text:text }, text);
+  try{ await sendMessage({ type:"text", text:text }, text); }
+  catch(e){ alert("Message failed: " + e.message); }
 }
 
-async function sendMessage(data, preview){
-  const chatId = openChatId, toUid = openFriend.id;
+async function afterSend(chatId, toUid, preview){
   const FV = firebase.firestore.FieldValue;
-  const ref = db.collection("chats").doc(chatId);
-
-  await ref.collection("messages").add(Object.assign({
-    senderId: myUid,
-    createdAt: FV.serverTimestamp()
-  }, data));
-
   const unread = {};
   unread[toUid] = FV.increment(1);
   unread[myUid] = 0;
-
-  await ref.set({
+  await db.collection("chats").doc(chatId).set({
     participants: [myUid, toUid],
     lastMessage: preview,
     lastSender: myUid,
@@ -317,41 +339,38 @@ async function sendMessage(data, preview){
   }, { merge:true });
 }
 
+async function sendMessage(data, preview){
+  const chatId = openChatId, toUid = openFriend.id;
+  const FV = firebase.firestore.FieldValue;
+  const msgRef = await db.collection("chats").doc(chatId)
+    .collection("messages").add(Object.assign({
+      senderId: myUid,
+      createdAt: FV.serverTimestamp()
+    }, data));
+  await afterSend(chatId, toUid, preview);
+  return msgRef;
+}
+
 let recorder = null, chunks = [], recStart = 0, recTimer = null;
 
 micBtn.onclick = async () => {
   if(recorder && recorder.state === "recording"){ recorder.stop(); return; }
   try{
     const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-    recorder = new MediaRecorder(stream);
+    recorder = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
     chunks = [];
     recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
-    recorder.onstop = async () => {
+    recorder.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
       clearInterval(recTimer);
       micBtn.classList.remove("rec"); micBtn.innerText = "🎤";
       document.getElementById("recBar").style.display = "none";
       input.style.display = "block";
-      const secs = Math.round((Date.now() - recStart) / 1000);
-      if(secs < 1 || !chunks.length) return;
+      const secs = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+      if(!chunks.length){ alert("No voice recorded"); return; }
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
       const dur = Math.floor(secs/60) + ":" + String(secs%60).padStart(2,"0");
-      try{
-        const path = "voiceMessages/" + openChatId + "/" + Date.now() + ".webm";
-        const snap = await storage.ref(path).put(blob);
-        const url = await snap.ref.getDownloadURL();
-        await sendMessage({ type:"voice", audioUrl:url, duration:dur }, "🎤 Voice message");
-      }catch(err){
-        console.log("VOICE ERROR", err);
-        if(blob.size > 700000){ alert("Voice message failed: " + err.message); return; }
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try{
-            await sendMessage({ type:"voice", audioUrl:reader.result, duration:dur }, "🎤 Voice message");
-          }catch(e2){ alert("Voice message failed: " + e2.message); }
-        };
-        reader.readAsDataURL(blob);
-      }
+      sendVoice(blob, dur);
     };
     recorder.start();
     recStart = Date.now();
@@ -364,9 +383,56 @@ micBtn.onclick = async () => {
         Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
     }, 500);
   }catch(e){
-    alert("Microphone permission needed");
+    alert("Microphone permission needed: " + e.message);
   }
 };
+
+function sendVoice(blob, dur){
+  const chatId = openChatId, toUid = openFriend.id;
+  const pending = { chatId: chatId, duration: dur };
+  pendingVoices.push(pending);
+  const msgsEl = document.getElementById("msgs");
+  msgsEl.insertAdjacentHTML("beforeend",
+    '<div class="msg me" data-pending="1"><div class="voice">' +
+    '<button>▶</button><div class="bars">' + barsHtml() + '</div>' +
+    '<span style="font-size:12px">' + dur + '</span></div>' +
+    '<small>🕐</small></div>');
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try{
+      const dataUrl = reader.result;
+      const SIZE = 400000;
+      const parts = [];
+      for(let i = 0; i < dataUrl.length; i += SIZE)
+        parts.push(dataUrl.slice(i, i + SIZE));
+
+      const FV = firebase.firestore.FieldValue;
+      const msgRef = db.collection("chats").doc(chatId)
+        .collection("messages").doc();
+
+      await Promise.all(parts.map((part, i) =>
+        msgRef.collection("chunks").doc(String(i)).set({ i:i, data:part })
+      ));
+
+      pendingVoices = pendingVoices.filter(p => p !== pending);
+      await msgRef.set({
+        senderId: myUid,
+        type: "voice",
+        duration: dur,
+        chunkCount: parts.length,
+        createdAt: FV.serverTimestamp()
+      });
+      await afterSend(chatId, toUid, "🎤 Voice message");
+    }catch(e){
+      pendingVoices = pendingVoices.filter(p => p !== pending);
+      alert("Voice send failed: " + e.message);
+    }
+  };
+  reader.onerror = () => alert("Voice read failed");
+  reader.readAsDataURL(blob);
+}
 </script>
 </body>
 </html>
