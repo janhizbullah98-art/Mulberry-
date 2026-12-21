@@ -19,13 +19,13 @@
     document.getElementById("sideMenu").style.left = "-75%";
     document.getElementById("menuOverlay").style.display = "none";
   };
+  window.openEditProfile = function () {
+    sessionStorage.setItem("returnToMenu", "1");
+    location.href = "edit-profile.html";
+  };
   window.menuGoSettings = function () {
     sessionStorage.setItem("returnToMenu", "1");
     location.href = "settings.html";
-  };
-  window.openEditProfile = function () {
-    closeMenu();
-    alert("Edit Profile - Use Settings Page");
   };
   window.shareProfile = function () {
     var uid = "";
