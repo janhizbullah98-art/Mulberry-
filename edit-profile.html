@@ -55,7 +55,7 @@ const firebaseConfig = { apiKey: "AIzaSyBdch3MMnpLo4me9DqyK3s-8BwL0zAMQOM", auth
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-let myUid = "", oldUsername = "", newPhoto = "";
+let myUid = "", oldUsername = "", newPhoto = "", oldPhoto = "";
 auth.onAuthStateChanged(async user => {
   if (!user) { location.href = "login.html"; return; }
   myUid = user.uid;
@@ -64,8 +64,8 @@ auth.onAuthStateChanged(async user => {
   oldUsername = u.username || user.displayName || "";
   document.getElementById("usernameInput").value = oldUsername;
   document.getElementById("bioInput").value = u.bio || localStorage.getItem("mulberry_bio") || "";
-  const photo = u.photoURL || u.profilePic || u.photo || localStorage.getItem("mulberry_photo") || "";
-  if (photo) document.getElementById("avatar").innerHTML = '<img src="' + photo + '">';
+  oldPhoto = u.photoURL || u.profilePic || u.photo || localStorage.getItem("mulberry_photo") || "";
+  if (oldPhoto) document.getElementById("avatar").innerHTML = '<img src="' + oldPhoto + '">';
   else if (oldUsername) document.getElementById("avatar").innerText = oldUsername.charAt(0).toUpperCase();
 });
 document.getElementById("photoInput").addEventListener("change", function () {
@@ -111,8 +111,10 @@ async function saveProfile() {
         await db.collection("usernames").doc(oldUsername.toLowerCase()).delete().catch(function(){});
     }
 
+    const finalPhoto = newPhoto || oldPhoto || "";
+
     const data = { username: username, bio: bio };
-    if (newPhoto) data.photoURL = newPhoto;
+    if (finalPhoto) data.photoURL = finalPhoto;
     await db.collection("users").doc(myUid).set(data, { merge: true });
 
     if (auth.currentUser)
@@ -120,7 +122,26 @@ async function saveProfile() {
 
     localStorage.setItem("mulberry_username", username);
     localStorage.setItem("mulberry_bio", bio);
-    if (newPhoto) localStorage.setItem("mulberry_photo", newPhoto);
+    if (finalPhoto) localStorage.setItem("mulberry_photo", finalPhoto);
+
+    const myPosts = await db.collection("posts").where("uid", "==", myUid).get();
+    for (const doc of myPosts.docs) {
+      await doc.ref.update({
+        username: username,
+        userPhoto: finalPhoto,
+        photoURL: finalPhoto,
+        profilePic: finalPhoto,
+        userPic: finalPhoto
+      }).catch(function(){});
+    }
+
+    const myAlerts = await db.collection("notifications").where("fromUid", "==", myUid).get();
+    for (const doc of myAlerts.docs) {
+      await doc.ref.update({
+        fromName: username,
+        fromPhoto: finalPhoto
+      }).catch(function(){});
+    }
 
     alert("Profile saved!");
     history.back();
